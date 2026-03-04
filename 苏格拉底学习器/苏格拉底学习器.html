@@ -1,0 +1,2186 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>苏格拉底问答导师</title>
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+SC:wght@400;500;700;900&family=Playfair+Display:wght@700;900&display=swap");
+
+    :root {
+      --font-body: "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      --font-title: "Playfair Display", "Noto Sans SC", serif;
+      --font-mono: "IBM Plex Mono", "Consolas", monospace;
+
+      --bg: #f3f6fc;
+      --panel: rgba(255, 255, 255, 0.92);
+      --text: #11203a;
+      --muted: #56627a;
+      --line: #d6dfef;
+      --line-strong: #88a5d8;
+
+      --primary: #1258f2;
+      --primary-hover: #0d45c6;
+      --primary-soft: #e8f0ff;
+      --accent: #ff8d3f;
+
+      --user: #edf3ff;
+      --assistant: #fbfcff;
+      --danger: #d72648;
+      --ok: #057a55;
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+    }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      font-family: var(--font-body);
+      line-height: 1.55;
+      background:
+        radial-gradient(920px 470px at 8% -4%, rgba(35, 102, 255, 0.16), transparent 62%),
+        radial-gradient(760px 390px at 92% -8%, rgba(255, 141, 63, 0.16), transparent 62%),
+        linear-gradient(180deg, #f8faff 0%, #eff4fb 100%);
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(90deg, rgba(19, 65, 164, 0.04) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(19, 65, 164, 0.03) 1px, transparent 1px);
+      background-size: 36px 36px;
+      z-index: 0;
+    }
+
+    .page {
+      width: min(1100px, 92vw);
+      margin: 26px auto 42px;
+      display: grid;
+      gap: 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .panel {
+      position: relative;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow:
+        0 14px 34px rgba(33, 58, 104, 0.10),
+        0 2px 6px rgba(30, 46, 80, 0.08);
+      backdrop-filter: blur(4px);
+      animation: rise-in 0.48s ease both;
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 18px;
+      right: 18px;
+      height: 4px;
+      border-radius: 0 0 4px 4px;
+      background: linear-gradient(90deg, var(--primary), #3ea4ff 55%, var(--accent));
+      opacity: 0.9;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-family: var(--font-title);
+      font-size: clamp(30px, 4.2vw, 40px);
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      color: #102046;
+      text-shadow: 0 6px 18px rgba(17, 57, 146, 0.10);
+    }
+
+    .subtitle {
+      margin: 0;
+      color: #4f6183;
+      font-size: 13px;
+      max-width: 72ch;
+      letter-spacing: 0.2px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: #4f6183;
+    }
+
+    input,
+    select,
+    textarea,
+    button {
+      font: inherit;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid #ccd8ed;
+      border-radius: 12px;
+      background: #ffffff;
+      color: var(--text);
+      padding: 11px 12px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.22s ease, transform 0.18s ease;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: #8c9cb7;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--line-strong);
+      box-shadow: 0 0 0 4px rgba(18, 88, 242, 0.14);
+      transform: translateY(-1px);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 96px;
+    }
+
+    .actions {
+      margin-top: 12px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      position: relative;
+      border: 1px solid #cad6ec;
+      background: #f7faff;
+      color: #18315f;
+      border-radius: 11px;
+      padding: 10px 15px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: #9db8e3;
+      box-shadow: 0 10px 20px rgba(21, 47, 92, 0.12);
+      background: #f3f8ff;
+    }
+
+    button.primary {
+      border-color: #0f4edd;
+      color: #ffffff;
+      background: linear-gradient(96deg, var(--primary), #2f8cff 56%, #5ca8ff);
+      box-shadow: 0 10px 24px rgba(18, 88, 242, 0.28);
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: linear-gradient(96deg, var(--primary-hover), #246fe5 56%, #418dff);
+      box-shadow: 0 12px 28px rgba(13, 69, 198, 0.28);
+    }
+
+    button:disabled {
+      opacity: 0.58;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .status {
+      margin-bottom: 11px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      color: #4e5f7f;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      letter-spacing: 0.15px;
+    }
+
+    .status span {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid #cfdaec;
+      background: #f5f8ff;
+    }
+
+    .chat {
+      min-height: 320px;
+      max-height: 54vh;
+      overflow: auto;
+      border: 1px solid #ced9ec;
+      border-radius: 14px;
+      background:
+        linear-gradient(180deg, #fcfdff 0%, #f4f8ff 100%);
+      padding: 13px;
+      display: grid;
+      gap: 11px;
+    }
+
+    .chat::-webkit-scrollbar {
+      width: 10px;
+    }
+
+    .chat::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #9cb8e6, #7b9bd3);
+      border-radius: 10px;
+      border: 2px solid #eef3fb;
+    }
+
+    .msg {
+      position: relative;
+      border: 1px solid #d5dff0;
+      border-radius: 12px;
+      padding: 11px 12px;
+      background: var(--assistant);
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 14px;
+      color: #152a4e;
+      box-shadow: 0 5px 16px rgba(24, 49, 95, 0.08);
+    }
+
+    .msg::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 10px;
+      bottom: 10px;
+      width: 3px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, var(--primary), #4c93ff);
+    }
+
+    .msg.user {
+      border-color: #c8d8f3;
+      background: var(--user);
+    }
+
+    .msg.user::before {
+      background: linear-gradient(180deg, var(--accent), #ffb373);
+    }
+
+    .msg .role {
+      display: inline-flex;
+      align-items: center;
+      margin-bottom: 7px;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #3f5f94;
+      border: 1px solid #cfdaee;
+      background: #f1f6ff;
+      border-radius: 999px;
+      padding: 2px 8px;
+    }
+
+    .tips {
+      margin: 0;
+      color: #57698c;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .danger {
+      margin: 8px 0 0;
+      min-height: 18px;
+      color: var(--danger);
+      font-size: 12px;
+      letter-spacing: 0.2px;
+    }
+
+    .image-preview {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px dashed #c5d5ef;
+      background: var(--primary-soft);
+      color: #4a6088;
+      font-size: 12px;
+    }
+
+    .voice-tools {
+      margin-top: 8px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      border-radius: 12px;
+      border: 1px solid #d1ddf1;
+      background: #f6f9ff;
+    }
+
+    .voice-status {
+      color: #4b628c;
+      font-size: 12px;
+      font-family: var(--font-mono);
+    }
+
+    @keyframes rise-in {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .panel:nth-of-type(1) {
+      animation-delay: 0.05s;
+    }
+
+    .panel:nth-of-type(2) {
+      animation-delay: 0.1s;
+    }
+
+    .panel:nth-of-type(3) {
+      animation-delay: 0.15s;
+    }
+
+    .panel:nth-of-type(4) {
+      animation-delay: 0.2s;
+    }
+
+    @media (max-width: 900px) {
+      .page {
+        width: min(1100px, 95vw);
+      }
+
+      .panel {
+        padding: 16px;
+      }
+
+      .status {
+        flex-wrap: wrap;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .page {
+        margin-top: 15px;
+        gap: 12px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: clamp(24px, 8.5vw, 31px);
+      }
+
+      .chat {
+        min-height: 280px;
+        max-height: 50vh;
+      }
+
+      button {
+        width: 100%;
+      }
+
+      .actions {
+        display: grid;
+        grid-template-columns: 1fr;
+      }
+
+      .voice-tools {
+        padding: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="panel">
+      <h1>苏格拉底学习机</h1>
+      <p class="subtitle">默认苏格拉底引导模式，可直接开启低延迟语音对话。</p>
+    </section>
+
+    <section class="panel">
+      <div class="grid">
+        <div class="field">
+          <label for="subject">学科</label>
+          <select id="subject">
+            <option>数学</option>
+            <option>物理</option>
+            <option>化学</option>
+            <option>生物</option>
+            <option>语文</option>
+            <option>英语</option>
+            <option>历史</option>
+            <option>地理</option>
+            <option>政治</option>
+            <option>通用学习方法</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="level">难度</label>
+          <select id="level">
+            <option>小学</option>
+            <option>初中</option>
+            <option selected>高中</option>
+            <option>大学</option>
+            <option>竞赛</option>
+          </select>
+        </div>
+
+        <div class="field full">
+          <label for="goal">学习目标（越具体越好）</label>
+          <textarea id="goal" placeholder="例如：我想在30分钟内搞懂一元二次方程求根思路，并能独立解3道变式题。"></textarea>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="startBtn" class="primary">开始辅导</button>
+        <button id="summaryBtn" disabled>阶段总结</button>
+        <button id="resetBtn">重置会话</button>
+      </div>
+      <p id="errorText" class="danger"></p>
+    </section>
+
+    <section class="panel">
+      <div class="status">
+        <span id="statusText">状态：未开始</span>
+        <span id="roundText">轮次：0</span>
+      </div>
+      <div id="chat" class="chat" aria-live="polite">
+        <div class="msg">
+          <span class="role">系统提示</span>
+          点击“开始辅导”后，导师会先发起第一轮提问。
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="field">
+        <label for="input">你的回答</label>
+        <textarea id="input" placeholder="建议直接开启语音对话；也可手动输入。"></textarea>
+        <div class="voice-tools">
+          <button id="voiceBtn" type="button">语音转文字</button>
+          <button id="voiceChatBtn" type="button">开启语音对话</button>
+          <span id="voiceStatus" class="voice-status">语音状态：未开始</span>
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top: 10px;">
+        <div class="field">
+          <label for="imageInput">可选：上传题目图片（模型支持视觉）</label>
+          <input id="imageInput" type="file" accept="image/*" />
+          <div id="imagePreview" class="image-preview">未选择图片</div>
+        </div>
+
+        <div class="field">
+          <label>&nbsp;</label>
+          <button id="sendBtn" class="primary" disabled>提交回答并继续追问</button>
+          <p class="tips">语音只做录入；你确认后手动点击“提交回答并继续追问”才会发送。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import OpenAI from "https://cdn.jsdelivr.net/npm/openai@4.86.1/+esm";
+    import { EdgeTTS } from "https://unpkg.com/@andresaya/edge-tts@1.8.0/dist/browser/edge-tts.esm.min.js";
+
+    // 按你的要求前端直写 API Key，仅用于本地测试
+    const API_KEY = "sk-mTmMGee98f7ANa2LdRHsrKKRlCiw0P6AOFJfw9AfSvysO3VX";
+    const BASE_URL = "https://api.linapi.net/v1";
+    const MODEL = "gemini-3-flash-preview";
+    const EDGE_VOICE = "zh-CN-XiaoxiaoNeural";
+
+    const client = new OpenAI({
+      apiKey: API_KEY,
+      baseURL: BASE_URL,
+      dangerouslyAllowBrowser: true
+    });
+
+    const state = {
+      started: false,
+      round: 0,
+      messages: [],
+      imageDataUrl: "",
+      generating: false,
+      requestController: null,
+      voiceChatActive: false,
+      speaking: false
+    };
+
+    const chat = document.getElementById("chat");
+    const statusText = document.getElementById("statusText");
+    const roundText = document.getElementById("roundText");
+    const errorText = document.getElementById("errorText");
+
+    const subjectEl = document.getElementById("subject");
+    const levelEl = document.getElementById("level");
+    const goalEl = document.getElementById("goal");
+    const inputEl = document.getElementById("input");
+    const imageInputEl = document.getElementById("imageInput");
+    const imagePreviewEl = document.getElementById("imagePreview");
+    const voiceBtn = document.getElementById("voiceBtn");
+    const voiceChatBtn = document.getElementById("voiceChatBtn");
+    const voiceStatusEl = document.getElementById("voiceStatus");
+
+    const startBtn = document.getElementById("startBtn");
+    const sendBtn = document.getElementById("sendBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const summaryBtn = document.getElementById("summaryBtn");
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+    const legacyGetUserMedia = navigator.getUserMedia ||
+      navigator.webkitGetUserMedia ||
+      navigator.mozGetUserMedia ||
+      navigator.msGetUserMedia ||
+      null;
+    let recognition = null;
+    let isRecording = false;
+    let isTranscribing = false;
+    let mediaRecorder = null;
+    let mediaRecorderChunks = [];
+    let mediaRecorderMimeType = "";
+    let transcriptionGuard = 0;
+    let voiceTurnBuffer = "";
+    let voiceTurnTimer = null;
+    let currentAudio = null;
+    let currentAudioUrl = "";
+    let micStream = null;
+    let micPermissionGranted = false;
+    let micPermissionDenied = false;
+    let prefetchTimer = null;
+    let prefetchController = null;
+    let prefetchInFlightKey = "";
+    let prefetchInFlightPromise = null;
+    let prefetchCache = null;
+    let ignoreRecognitionUntil = 0;
+    let lastAssistantSpeechText = "";
+    let lastAssistantSpeechEndAt = 0;
+
+    let edgeTts = null;
+    try {
+      edgeTts = new EdgeTTS();
+    } catch {
+      edgeTts = null;
+    }
+
+    const isSpeechSupported = Boolean(SpeechRecognition);
+    const canUseMediaRecorder = Boolean(window.MediaRecorder) &&
+      (
+        (Boolean(navigator.mediaDevices) && typeof navigator.mediaDevices.getUserMedia === "function") ||
+        Boolean(legacyGetUserMedia)
+      );
+    const canVoiceInput = isSpeechSupported || canUseMediaRecorder;
+    const isEdgeBrowser = /\bEdg\//.test(navigator.userAgent);
+    const isEdgeTtsSupported = Boolean(edgeTts) && isEdgeBrowser;
+    const canVoiceConversation = isSpeechSupported && isEdgeTtsSupported;
+
+    function setStatus(text, isError = false) {
+      statusText.textContent = `状态：${text}`;
+      statusText.style.color = isError ? "var(--danger)" : "var(--muted)";
+    }
+
+    function setError(text = "") {
+      errorText.textContent = text;
+    }
+
+    function setRound(n) {
+      state.round = n;
+      roundText.textContent = `轮次：${n}`;
+    }
+
+    function setGenerating(flag) {
+      state.generating = flag;
+      sendBtn.disabled = flag || !state.started;
+      summaryBtn.disabled = flag || !state.started;
+      startBtn.disabled = flag;
+
+      if (canVoiceInput) {
+        voiceBtn.disabled = flag || state.voiceChatActive;
+      } else {
+        voiceBtn.disabled = true;
+      }
+      voiceChatBtn.disabled = !canVoiceConversation || (flag && !state.voiceChatActive);
+    }
+
+    function addMessage(role, content) {
+      const box = document.createElement("div");
+      box.className = `msg ${role === "user" ? "user" : ""}`;
+
+      const roleEl = document.createElement("span");
+      roleEl.className = "role";
+      roleEl.textContent = role === "user" ? "你" : "导师";
+
+      const textNode = document.createTextNode(content);
+      box.appendChild(roleEl);
+      box.appendChild(textNode);
+      chat.appendChild(box);
+      chat.scrollTop = chat.scrollHeight;
+      return { box, textNode };
+    }
+
+    function clearInputArea() {
+      inputEl.value = "";
+      state.imageDataUrl = "";
+      imageInputEl.value = "";
+      imagePreviewEl.textContent = "未选择图片";
+    }
+
+    function setVoiceStatus(text, active = false) {
+      voiceStatusEl.textContent = `语音状态：${text}`;
+      voiceStatusEl.style.color = active ? "var(--ok)" : "var(--muted)";
+    }
+
+    function clearVoiceTurnTimer() {
+      if (!voiceTurnTimer) {
+        return;
+      }
+      window.clearTimeout(voiceTurnTimer);
+      voiceTurnTimer = null;
+    }
+
+    function clearPrefetchTimer() {
+      if (!prefetchTimer) {
+        return;
+      }
+      window.clearTimeout(prefetchTimer);
+      prefetchTimer = null;
+    }
+
+    function abortPrefetchRequest() {
+      if (prefetchController) {
+        prefetchController.abort();
+        prefetchController = null;
+      }
+      prefetchInFlightKey = "";
+      prefetchInFlightPromise = null;
+    }
+
+    function clearPrefetchCache() {
+      prefetchCache = null;
+    }
+
+    // 统一把常见学科符号与 LaTeX 命令转成中文可读文本，避免前端出现 $alpha$ 这类形式。
+    const ACADEMIC_TOKEN_MAP = [
+      ["\\alpha", "阿尔法"],
+      ["\\beta", "贝塔"],
+      ["\\gamma", "伽马"],
+      ["\\delta", "德尔塔"],
+      ["\\theta", "西塔"],
+      ["\\lambda", "拉姆达"],
+      ["\\mu", "缪"],
+      ["\\pi", "派"],
+      ["\\sigma", "西格玛"],
+      ["\\omega", "欧米伽"],
+      ["\\Delta", "德尔塔"],
+      ["\\times", "乘以"],
+      ["\\cdot", "点乘"],
+      ["\\pm", "正负"],
+      ["\\leq", "小于等于"],
+      ["\\geq", "大于等于"],
+      ["\\neq", "不等于"],
+      ["\\approx", "约等于"],
+      ["\\infty", "无穷大"],
+      ["\\circ", "度"],
+      ["\\rightarrow", "到"],
+      ["\\leftarrow", "从"],
+      ["\\leftrightarrow", "相互作用于"],
+      ["\\rightleftharpoons", "可逆反应"],
+      ["\\to", "到"],
+      ["\\degree", "度"],
+      ["α", "阿尔法"],
+      ["β", "贝塔"],
+      ["γ", "伽马"],
+      ["δ", "德尔塔"],
+      ["θ", "西塔"],
+      ["λ", "拉姆达"],
+      ["μ", "缪"],
+      ["π", "派"],
+      ["σ", "西格玛"],
+      ["ω", "欧米伽"],
+      ["Δ", "德尔塔"],
+      ["×", "乘以"],
+      ["·", "点乘"],
+      ["±", "正负"],
+      ["≤", "小于等于"],
+      ["≥", "大于等于"],
+      ["≠", "不等于"],
+      ["≈", "约等于"],
+      ["∞", "无穷大"],
+      ["→", "到"],
+      ["←", "从"],
+      ["⇌", "可逆反应"],
+      ["°", "度"]
+    ];
+
+    function replaceAcademicTokens(text) {
+      let output = String(text || "");
+      for (const [token, readable] of ACADEMIC_TOKEN_MAP) {
+        output = output.split(token).join(readable);
+      }
+      return output;
+    }
+
+    function normalizeMathExpression(expr) {
+      let output = replaceAcademicTokens(String(expr || ""));
+      output = output.replace(/\\frac\s*\{([^{}]+)\}\s*\{([^{}]+)\}/g, "$1除以$2");
+      output = output.replace(/\\sqrt\s*\{([^{}]+)\}/g, "根号$1");
+      output = output.replace(/([A-Za-z0-9\u4e00-\u9fa5)\]])\s*\^\s*\{([^{}]+)\}/g, "$1的$2次方");
+      output = output.replace(/([A-Za-z0-9\u4e00-\u9fa5)\]])\s*\^\s*([A-Za-z0-9\u4e00-\u9fa5+\-]+)/g, "$1的$2次方");
+      output = output.replace(/([A-Za-z0-9\u4e00-\u9fa5)\]])\s*_\s*\{([^{}]+)\}/g, "$1下标$2");
+      output = output.replace(/([A-Za-z0-9\u4e00-\u9fa5)\]])\s*_\s*([A-Za-z0-9\u4e00-\u9fa5+\-]+)/g, "$1下标$2");
+      output = output.replace(/\\left|\\right/g, "");
+      output = output.replace(/[{}]/g, "");
+      output = output.replace(/\\([A-Za-z]+)/g, "$1");
+      output = output.replace(/\s{2,}/g, " ");
+      return output.trim();
+    }
+
+    function normalizeTutorOutput(text, mode = "display") {
+      let output = String(text || "");
+      output = output.replace(/\$\$([\s\S]+?)\$\$/g, (_, expr) => normalizeMathExpression(expr));
+      output = output.replace(/\$([^$\n]+?)\$/g, (_, expr) => normalizeMathExpression(expr));
+      output = output.replace(/\\\(([\s\S]+?)\\\)/g, (_, expr) => normalizeMathExpression(expr));
+      output = output.replace(/\\\[([\s\S]+?)\\\]/g, (_, expr) => normalizeMathExpression(expr));
+      output = replaceAcademicTokens(output);
+      output = output.replace(/\$/g, "");
+      if (mode === "speech") {
+        output = output.replace(/\n+/g, "，");
+      }
+      return output;
+    }
+
+    function sanitizeTextForSpeech(text) {
+      let output = normalizeTutorOutput(text, "speech");
+      output = output.replace(/```[\s\S]*?```/g, " ");
+      output = output.replace(/`([^`]+)`/g, "$1");
+      output = output.replace(/!\[([^\]]*)\]\([^)]+\)/g, "$1");
+      output = output.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
+      output = output.replace(/^#{1,6}\s*/gm, "");
+      output = output.replace(/^\s*[-*+]\s+/gm, "");
+      output = output.replace(/^\s*\d+\.\s+/gm, "");
+      output = output.replace(/^\s*>\s?/gm, "");
+      output = output.replace(/\*\*|__|~~|\*|_/g, "");
+      output = output.replace(/<[^>]*>/g, " ");
+      output = output.replace(/\|/g, " ");
+      output = output.replace(/\s{2,}/g, " ");
+      return output.trim();
+    }
+
+    function buildUserMessageKey(userMessage) {
+      if (!userMessage) {
+        return "";
+      }
+      if (typeof userMessage.content === "string") {
+        return `text:${userMessage.content}`;
+      }
+      const parts = userMessage.content.map((part) => {
+        if (part?.type === "text") {
+          return `t:${part.text || ""}`;
+        }
+        if (part?.type === "image_url") {
+          const url = String(part?.image_url?.url || "");
+          return `i:${url.length}:${url.slice(0, 24)}:${url.slice(-24)}`;
+        }
+        return JSON.stringify(part);
+      });
+      return `mix:${parts.join("|")}`;
+    }
+
+    function normalizeSpeechText(text) {
+      return String(text || "")
+        .replace(/[^\u4e00-\u9fa5a-zA-Z0-9]/g, "")
+        .toLowerCase();
+    }
+
+    function looksLikeAssistantEcho(finalText) {
+      if (!finalText || !lastAssistantSpeechText) {
+        return false;
+      }
+      const delta = Date.now() - lastAssistantSpeechEndAt;
+      if (delta > 7000) {
+        return false;
+      }
+      const finalNorm = normalizeSpeechText(finalText);
+      const assistantNorm = normalizeSpeechText(lastAssistantSpeechText);
+      if (finalNorm.length < 6 || assistantNorm.length < 6) {
+        return false;
+      }
+      if (assistantNorm.includes(finalNorm)) {
+        return true;
+      }
+      const prefix = assistantNorm.slice(0, Math.min(24, assistantNorm.length));
+      if (prefix && finalNorm.includes(prefix)) {
+        return true;
+      }
+      return false;
+    }
+
+    function stopCurrentEdgeAudio() {
+      if (currentAudio) {
+        try {
+          currentAudio.pause();
+          currentAudio.src = "";
+        } catch {}
+        currentAudio = null;
+      }
+      if (currentAudioUrl) {
+        URL.revokeObjectURL(currentAudioUrl);
+        currentAudioUrl = "";
+      }
+    }
+
+    function stopVoiceRecognition() {
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        stopMediaRecorderInput();
+        return;
+      }
+      if (!recognition || !isRecording) {
+        return;
+      }
+      recognition.stop();
+    }
+
+    async function ensureMicPermission(requireStream = false) {
+      if (micPermissionDenied) {
+        // 允许用户在浏览器里手动改权限后再次尝试，不把拒绝状态永久锁死。
+        micPermissionDenied = false;
+      }
+
+      if (micPermissionGranted) {
+        if (!requireStream) {
+          return true;
+        }
+        if (micStream && micStream.active) {
+          return true;
+        }
+      }
+
+      if (navigator.permissions && typeof navigator.permissions.query === "function") {
+        try {
+          const status = await navigator.permissions.query({ name: "microphone" });
+          if (status.state === "granted") {
+            micPermissionGranted = true;
+            if (!requireStream) {
+              return true;
+            }
+          }
+          if (status.state === "denied") {
+            micPermissionDenied = true;
+            setError("麦克风权限已被拒绝，请在浏览器地址栏的站点权限中改为“允许”。");
+            return false;
+          }
+          if (status.state === "prompt" && !requireStream) {
+            // 语音识别模式下，让浏览器自身在 recognition.start() 时弹一次授权即可。
+            return true;
+          }
+        } catch {
+          // 某些浏览器不支持 microphone 权限查询，降级到 getUserMedia。
+        }
+      }
+
+      if (micStream && micStream.active) {
+        micPermissionGranted = true;
+        return true;
+      }
+
+      if (!requireStream) {
+        // 语音识别模式不强依赖 getUserMedia，避免在部分浏览器被不必要拦截。
+        return true;
+      }
+
+      const canModernGetUserMedia = Boolean(navigator.mediaDevices) && typeof navigator.mediaDevices.getUserMedia === "function";
+      if (!canModernGetUserMedia && !legacyGetUserMedia) {
+        setError("当前浏览器不支持麦克风权限接口。");
+        return false;
+      }
+      try {
+        const constraints = {
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+          }
+        };
+        if (canModernGetUserMedia) {
+          micStream = await navigator.mediaDevices.getUserMedia(constraints);
+        } else {
+          micStream = await new Promise((resolve, reject) => {
+            legacyGetUserMedia.call(navigator, constraints, resolve, reject);
+          });
+        }
+        micPermissionGranted = true;
+        micPermissionDenied = false;
+        return true;
+      } catch (err) {
+        const name = String(err?.name || "").toLowerCase();
+        const message = String(err?.message || "").toLowerCase();
+        if (name.includes("notallowed") || name.includes("permission") || message.includes("denied")) {
+          micPermissionDenied = true;
+        }
+        const secureHint = !window.isSecureContext ? "；请通过 https 或 localhost 打开页面后再试" : "";
+        setError(`无法获取麦克风权限：${err.message || err}${secureHint}`);
+        return false;
+      }
+    }
+
+    function getPreferredRecorderMimeType() {
+      if (!window.MediaRecorder || typeof MediaRecorder.isTypeSupported !== "function") {
+        return "";
+      }
+      const candidates = [
+        "audio/webm;codecs=opus",
+        "audio/webm",
+        "audio/mp4",
+        "audio/ogg;codecs=opus",
+        "audio/ogg",
+        "audio/mpeg"
+      ];
+      for (const type of candidates) {
+        try {
+          if (MediaRecorder.isTypeSupported(type)) {
+            return type;
+          }
+        } catch {}
+      }
+      return "";
+    }
+
+    function getInputAudioFormat(mimeType) {
+      const type = String(mimeType || "").toLowerCase();
+      if (type.includes("wav")) {
+        return "wav";
+      }
+      if (type.includes("mpeg") || type.includes("mp3")) {
+        return "mp3";
+      }
+      if (type.includes("mp4")) {
+        return "mp4";
+      }
+      if (type.includes("ogg")) {
+        return "ogg";
+      }
+      if (type.includes("webm")) {
+        return "webm";
+      }
+      return "wav";
+    }
+
+    function appendRecognizedTextToInput(text) {
+      const finalText = String(text || "").trim();
+      if (!finalText) {
+        return;
+      }
+      const existing = inputEl.value.trimEnd();
+      inputEl.value = existing ? `${existing}\n${finalText}` : finalText;
+      inputEl.focus();
+      inputEl.setSelectionRange(inputEl.value.length, inputEl.value.length);
+    }
+
+    async function blobToBase64(blob) {
+      const buffer = await blob.arrayBuffer();
+      let binary = "";
+      const bytes = new Uint8Array(buffer);
+      const chunkSize = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        const chunk = bytes.subarray(i, i + chunkSize);
+        binary += String.fromCharCode(...chunk);
+      }
+      return btoa(binary);
+    }
+
+    function extractCompletionText(content) {
+      if (typeof content === "string") {
+        return content;
+      }
+      if (!Array.isArray(content)) {
+        return "";
+      }
+      return content
+        .map((part) => {
+          if (typeof part === "string") {
+            return part;
+          }
+          if (part && typeof part.text === "string") {
+            return part.text;
+          }
+          return "";
+        })
+        .join("");
+    }
+
+    function cleanupTranscriptionText(text) {
+      let output = String(text || "").trim();
+      output = output.replace(/^```(?:text)?\s*/i, "");
+      output = output.replace(/\s*```$/i, "");
+      output = output.replace(/^转写(?:结果)?[:：]\s*/i, "");
+      output = output.replace(/^识别(?:结果)?[:：]\s*/i, "");
+      output = output.trim();
+      if (output === "未识别" || output === "【未识别】") {
+        return "";
+      }
+      return output;
+    }
+
+    function encodeWavFromChannelData(channelData, sampleRate) {
+      const dataLength = channelData.length;
+      const buffer = new ArrayBuffer(44 + dataLength * 2);
+      const view = new DataView(buffer);
+      const writeString = (offset, text) => {
+        for (let i = 0; i < text.length; i += 1) {
+          view.setUint8(offset + i, text.charCodeAt(i));
+        }
+      };
+
+      writeString(0, "RIFF");
+      view.setUint32(4, 36 + dataLength * 2, true);
+      writeString(8, "WAVE");
+      writeString(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeString(36, "data");
+      view.setUint32(40, dataLength * 2, true);
+
+      let offset = 44;
+      for (let i = 0; i < dataLength; i += 1) {
+        const sample = Math.max(-1, Math.min(1, channelData[i]));
+        view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7fff, true);
+        offset += 2;
+      }
+
+      return buffer;
+    }
+
+    async function convertAudioBlobToWav(blob) {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) {
+        return null;
+      }
+
+      const arrayBuffer = await blob.arrayBuffer();
+      const audioContext = new AudioContextClass();
+      try {
+        const decoded = await audioContext.decodeAudioData(arrayBuffer.slice(0));
+        if (!decoded || decoded.length === 0) {
+          return null;
+        }
+        const mono = decoded.getChannelData(0);
+        const wavBuffer = encodeWavFromChannelData(mono, decoded.sampleRate);
+        return new Blob([wavBuffer], { type: "audio/wav" });
+      } finally {
+        if (typeof audioContext.close === "function") {
+          try {
+            await audioContext.close();
+          } catch {}
+        }
+      }
+    }
+
+    async function transcribeAudioWithApi(audioBlob, mimeType) {
+      let normalizedBlob = audioBlob;
+      let format = getInputAudioFormat(mimeType || audioBlob.type);
+
+      if (!["wav", "mp3"].includes(format)) {
+        try {
+          const wavBlob = await convertAudioBlobToWav(audioBlob);
+          if (wavBlob) {
+            normalizedBlob = wavBlob;
+            format = "wav";
+          }
+        } catch {
+          // 转码失败时继续尝试原始格式。
+        }
+      }
+
+      const audioBase64 = await blobToBase64(normalizedBlob);
+      const modelCandidates = [MODEL, "gemini-2.5-flash", "gemini-2.5-flash-lite"];
+      const models = [...new Set(modelCandidates.filter(Boolean))];
+      let lastError = null;
+
+      for (const model of models) {
+        try {
+          const completion = await client.chat.completions.create({
+            model,
+            temperature: 0,
+            messages: [
+              {
+                role: "system",
+                content: "你是中文语音转写引擎。只输出转写文本，不要解释，不要加前缀。"
+              },
+              {
+                role: "user",
+                content: [
+                  { type: "text", text: "请将这段语音原样转写为简体中文，只输出转写文本。" },
+                  { type: "input_audio", input_audio: { data: audioBase64, format } }
+                ]
+              }
+            ]
+          });
+
+          const raw = completion?.choices?.[0]?.message?.content;
+          const text = cleanupTranscriptionText(extractCompletionText(raw));
+          if (text) {
+            return text;
+          }
+          throw new Error(`模型 ${model} 未返回文本`);
+        } catch (err) {
+          lastError = err;
+        }
+      }
+
+      throw lastError || new Error("语音转写失败：当前渠道无可用音频转写模型");
+    }
+
+    async function startMediaRecorderInput() {
+      if (!canUseMediaRecorder) {
+        setError("当前浏览器不支持语音录音，请更换浏览器。");
+        return;
+      }
+
+      const micReady = await ensureMicPermission(true);
+      if (!micReady) {
+        return;
+      }
+
+      mediaRecorderChunks = [];
+      mediaRecorderMimeType = getPreferredRecorderMimeType();
+
+      try {
+        mediaRecorder = mediaRecorderMimeType
+          ? new MediaRecorder(micStream, { mimeType: mediaRecorderMimeType })
+          : new MediaRecorder(micStream);
+      } catch (err) {
+        setVoiceStatus("录音启动失败");
+        setError(`语音录音启动失败：${err.message || err}`);
+        return;
+      }
+
+      mediaRecorder.ondataavailable = (event) => {
+        if (event.data && event.data.size > 0) {
+          mediaRecorderChunks.push(event.data);
+        }
+      };
+
+      mediaRecorder.onerror = (event) => {
+        isRecording = false;
+        isTranscribing = false;
+        voiceBtn.textContent = "语音转文字";
+        setVoiceStatus("录音失败");
+        const msg = event?.error?.message || event?.error?.name || "未知错误";
+        setError(`语音录音失败：${msg}`);
+      };
+
+      mediaRecorder.onstop = async () => {
+        const guard = transcriptionGuard;
+        isRecording = false;
+        voiceBtn.textContent = "语音转文字";
+
+        const chunks = mediaRecorderChunks.slice();
+        const blobType = mediaRecorderMimeType || mediaRecorder?.mimeType || "audio/webm";
+        mediaRecorderChunks = [];
+        mediaRecorderMimeType = "";
+        mediaRecorder = null;
+
+        if (!chunks.length) {
+          isTranscribing = false;
+          setVoiceStatus("未识别到语音");
+          return;
+        }
+
+        isTranscribing = true;
+        setVoiceStatus("语音转写中...", true);
+        try {
+          const audioBlob = new Blob(chunks, { type: blobType });
+          const text = await transcribeAudioWithApi(audioBlob, blobType);
+          if (guard !== transcriptionGuard) {
+            return;
+          }
+          appendRecognizedTextToInput(text);
+          setVoiceStatus("已转写，可编辑后提交", true);
+        } catch (err) {
+          if (guard !== transcriptionGuard) {
+            return;
+          }
+          setVoiceStatus("转写失败");
+          setError(`语音转写失败：${err.message || err}`);
+        } finally {
+          if (guard === transcriptionGuard) {
+            isTranscribing = false;
+          }
+        }
+      };
+
+      try {
+        mediaRecorder.start(220);
+        isRecording = true;
+        voiceBtn.textContent = "停止语音转写";
+        setVoiceStatus("正在录音...", true);
+      } catch (err) {
+        mediaRecorder = null;
+        setVoiceStatus("录音启动失败");
+        setError(`语音录音启动失败：${err.message || err}`);
+      }
+    }
+
+    function stopMediaRecorderInput() {
+      if (!mediaRecorder || mediaRecorder.state === "inactive") {
+        return;
+      }
+      mediaRecorder.stop();
+    }
+
+    function buildSystemPrompt() {
+      const subject = subjectEl.value;
+      const level = levelEl.value;
+      const goal = goalEl.value.trim();
+
+      return [
+        "你是严格的苏格拉底问答导师，目标是训练学生的推理能力，而不是直接给答案。",
+        `当前学科：${subject}`,
+        `当前难度：${level}`,
+        `学生目标：${goal || "未填写"}`,
+        "规则：",
+        "1) 不直接给最终答案，优先提出1-3个层层递进的问题。",
+        "2) 每轮先肯定学生已有思路，再指出一个关键盲点。",
+        "3) 必须要求学生解释理由，不能只报结果。",
+        "4) 如果学生卡住，给最小提示，不给完整解法。",
+        "5) 每次回复控制在120字以内，短句清晰。",
+        "6) 当学生明确要求答案时，也只给提示与验证思路。",
+        "7) 当用户上传图片时，先简要描述你看到的题目信息，再开始追问。",
+        "8) 数理化生内容中禁止输出 LaTeX 形式（如 $alpha$），学科符号必须改写成中文可读表达。"
+      ].join("\n");
+    }
+
+    function buildRequestMessages(userContent) {
+      if (!state.messages[0]) {
+        throw new Error("会话尚未初始化");
+      }
+      const history = state.messages.slice(1);
+      return [state.messages[0], ...history.slice(-20), userContent];
+    }
+
+    function extractDeltaText(deltaContent) {
+      if (typeof deltaContent === "string") {
+        return deltaContent;
+      }
+      if (!Array.isArray(deltaContent)) {
+        return "";
+      }
+      return deltaContent
+        .map((part) => {
+          if (typeof part === "string") {
+            return part;
+          }
+          if (part && typeof part.text === "string") {
+            return part.text;
+          }
+          return "";
+        })
+        .join("");
+    }
+
+    function isAbortError(err) {
+      const message = String(err?.message || "").toLowerCase();
+      return err?.name === "AbortError" || message.includes("abort") || message.includes("cancel");
+    }
+
+    async function askTutorStream(userContent, onPartial) {
+      const requestMessages = buildRequestMessages(userContent);
+      const controller = new AbortController();
+      state.requestController = controller;
+
+      let text = "";
+      try {
+        const stream = await client.chat.completions.create(
+          {
+            model: MODEL,
+            temperature: 0.35,
+            stream: true,
+            messages: requestMessages
+          },
+          { signal: controller.signal }
+        );
+
+        for await (const chunk of stream) {
+          const piece = extractDeltaText(chunk?.choices?.[0]?.delta?.content);
+          if (!piece) {
+            continue;
+          }
+          text += piece;
+          const normalizedPartial = normalizeTutorOutput(text, "display");
+          if (onPartial) {
+            onPartial(normalizedPartial, piece);
+          }
+        }
+      } finally {
+        if (state.requestController === controller) {
+          state.requestController = null;
+        }
+      }
+
+      const finalText = normalizeTutorOutput(text, "display").trim();
+      if (!finalText) {
+        throw new Error("模型没有返回有效内容");
+      }
+
+      state.messages.push(userContent);
+      state.messages.push({ role: "assistant", content: finalText });
+      return finalText;
+    }
+
+    async function askTutorOnce(userContent, onPartial) {
+      const requestMessages = buildRequestMessages(userContent);
+      const completion = await client.chat.completions.create({
+        model: MODEL,
+        temperature: 0.35,
+        messages: requestMessages
+      });
+
+      const raw = completion?.choices?.[0]?.message?.content;
+      const text = typeof raw === "string" ? normalizeTutorOutput(raw, "display").trim() : "";
+      if (!text) {
+        throw new Error("模型没有返回有效内容");
+      }
+
+      if (onPartial) {
+        onPartial(text, text);
+      }
+      state.messages.push(userContent);
+      state.messages.push({ role: "assistant", content: text });
+      return text;
+    }
+
+    async function askTutor(userContent, onPartial) {
+      try {
+        return await askTutorStream(userContent, onPartial);
+      } catch (err) {
+        if (isAbortError(err)) {
+          throw err;
+        }
+        const message = String(err?.message || "").toLowerCase();
+        if (message.includes("stream") || message.includes("unsupported") || message.includes("sse")) {
+          return askTutorOnce(userContent, onPartial);
+        }
+        throw err;
+      }
+    }
+
+    async function askTutorPreview(userContent, signal) {
+      const requestMessages = buildRequestMessages(userContent);
+      const completion = await client.chat.completions.create(
+        {
+          model: MODEL,
+          temperature: 0.35,
+          messages: requestMessages
+        },
+        { signal }
+      );
+
+      const raw = completion?.choices?.[0]?.message?.content;
+      const text = typeof raw === "string" ? normalizeTutorOutput(raw, "display").trim() : "";
+      if (!text) {
+        throw new Error("预生成失败：模型没有返回内容");
+      }
+      return text;
+    }
+
+    async function buildEdgeAudioBlob(text) {
+      if (!isEdgeTtsSupported || !edgeTts) {
+        return null;
+      }
+      const cleanText = sanitizeTextForSpeech(text);
+      if (!cleanText) {
+        return null;
+      }
+
+      const tts = new EdgeTTS();
+      await tts.synthesize(cleanText, EDGE_VOICE, { rate: 12, volume: 95 });
+      const audioData = tts.getAudioData();
+      if (!audioData || audioData.length === 0) {
+        return null;
+      }
+      return new Blob([audioData], { type: "audio/mpeg" });
+    }
+
+    async function runPrefetchForCurrentInput() {
+      if (!state.started || state.generating) {
+        return;
+      }
+
+      const userMessage = buildUserMessage();
+      if (!userMessage) {
+        clearPrefetchCache();
+        return;
+      }
+
+      const key = buildUserMessageKey(userMessage);
+      if (!key) {
+        return;
+      }
+      if (prefetchCache && prefetchCache.key === key) {
+        return;
+      }
+      if (prefetchInFlightKey === key && prefetchInFlightPromise) {
+        return;
+      }
+
+      abortPrefetchRequest();
+
+      const controller = new AbortController();
+      prefetchController = controller;
+      prefetchInFlightKey = key;
+
+      const promise = (async () => {
+        try {
+          const answerText = await askTutorPreview(userMessage, controller.signal);
+          if (controller.signal.aborted) {
+            return;
+          }
+
+          let audioBlob = null;
+          if (isEdgeTtsSupported) {
+            audioBlob = await buildEdgeAudioBlob(answerText);
+          }
+          if (controller.signal.aborted) {
+            return;
+          }
+
+          prefetchCache = { key, answerText, audioBlob };
+          if (state.voiceChatActive) {
+            setVoiceStatus("语音对话：已预生成，点击提交即可回复", true);
+          }
+        } catch (err) {
+          if (controller.signal.aborted || isAbortError(err)) {
+            return;
+          }
+        } finally {
+          if (prefetchController === controller) {
+            prefetchController = null;
+          }
+          if (prefetchInFlightKey === key) {
+            prefetchInFlightKey = "";
+          }
+          if (prefetchInFlightPromise === promise) {
+            prefetchInFlightPromise = null;
+          }
+        }
+      })();
+
+      prefetchInFlightPromise = promise;
+      await promise;
+    }
+
+    function schedulePrefetch() {
+      clearPrefetchTimer();
+      if (!state.started || state.generating) {
+        return;
+      }
+      const userMessage = buildUserMessage();
+      if (!userMessage) {
+        clearPrefetchCache();
+        return;
+      }
+      const key = buildUserMessageKey(userMessage);
+      if (prefetchCache && prefetchCache.key === key) {
+        return;
+      }
+
+      prefetchTimer = window.setTimeout(() => {
+        runPrefetchForCurrentInput();
+      }, 380);
+    }
+
+    async function startSession() {
+      const goal = goalEl.value.trim();
+      if (!goal) {
+        setError("请先填写学习目标。");
+        goalEl.focus();
+        return;
+      }
+
+      clearPrefetchTimer();
+      abortPrefetchRequest();
+      clearPrefetchCache();
+      setError("");
+      setStatus("正在生成第一轮问题...");
+      setGenerating(true);
+      state.messages = [{ role: "system", content: buildSystemPrompt() }];
+
+      try {
+        chat.innerHTML = "";
+        const firstMsg = addMessage("assistant", "");
+        const starter = await askTutor(
+          { role: "user", content: "请开始第1轮辅导：先根据目标提出第一组追问，不要给答案。" },
+          (partial) => {
+            firstMsg.textNode.textContent = partial;
+            chat.scrollTop = chat.scrollHeight;
+          }
+        );
+
+        firstMsg.textNode.textContent = starter;
+        state.started = true;
+        setRound(1);
+        setStatus("辅导中");
+      } catch (err) {
+        setStatus("启动失败", true);
+        setError(`启动失败：${err.message || err}`);
+      } finally {
+        setGenerating(false);
+      }
+    }
+
+    function buildUserMessage() {
+      const text = inputEl.value.trim();
+      if (!text && !state.imageDataUrl) {
+        return null;
+      }
+
+      if (!state.imageDataUrl) {
+        return { role: "user", content: text };
+      }
+
+      const content = [];
+      if (text) {
+        content.push({ type: "text", text });
+      } else {
+        content.push({ type: "text", text: "请先识别这张题目图，再继续追问我。" });
+      }
+      content.push({ type: "image_url", image_url: { url: state.imageDataUrl } });
+      return { role: "user", content };
+    }
+
+    async function speakAssistantVoice(text, cachedAudioBlob = null) {
+      if (!text.trim()) {
+        return;
+      }
+      if (!isEdgeTtsSupported || !edgeTts) {
+        setError("edgeTTS 语音播报仅在 Microsoft Edge 浏览器可用。");
+        return;
+      }
+
+      const spokenText = sanitizeTextForSpeech(text);
+      if (!spokenText) {
+        return;
+      }
+
+      ignoreRecognitionUntil = Date.now() + 1600;
+      state.speaking = true;
+      setVoiceStatus("导师语音播报中...", true);
+
+      try {
+        stopCurrentEdgeAudio();
+        let audioBlob = cachedAudioBlob;
+        if (!audioBlob) {
+          audioBlob = await buildEdgeAudioBlob(spokenText);
+        }
+        if (!audioBlob) {
+          return;
+        }
+
+        currentAudioUrl = URL.createObjectURL(audioBlob);
+        currentAudio = new Audio(currentAudioUrl);
+
+        await new Promise((resolve) => {
+          currentAudio.onended = () => resolve();
+          currentAudio.onerror = () => resolve();
+          currentAudio.play().catch(() => resolve());
+        });
+      } catch (err) {
+        if (state.voiceChatActive) {
+          setError(`语音播报失败：${err.message || err}`);
+        }
+      } finally {
+        stopCurrentEdgeAudio();
+        lastAssistantSpeechText = spokenText;
+        lastAssistantSpeechEndAt = Date.now();
+        ignoreRecognitionUntil = Date.now() + 1100;
+        state.speaking = false;
+      }
+    }
+
+    function startListeningForVoiceChat() {
+      if (!state.voiceChatActive || !recognition) {
+        return;
+      }
+      if (state.generating || state.speaking || isRecording) {
+        return;
+      }
+      const now = Date.now();
+      if (now < ignoreRecognitionUntil) {
+        window.setTimeout(() => startListeningForVoiceChat(), Math.max(60, ignoreRecognitionUntil - now + 30));
+        return;
+      }
+      try {
+        recognition.start();
+      } catch (err) {
+        setVoiceStatus("语音对话启动失败");
+        setError(`语音对话监听失败：${err.message || err}`);
+      }
+    }
+
+    function queueVoiceTurn(text) {
+      if (!text || !state.voiceChatActive) {
+        return;
+      }
+      if (looksLikeAssistantEcho(text)) {
+        return;
+      }
+      voiceTurnBuffer = `${voiceTurnBuffer} ${text}`.trim();
+      clearVoiceTurnTimer();
+      voiceTurnTimer = window.setTimeout(() => {
+        const finalText = voiceTurnBuffer.trim();
+        voiceTurnBuffer = "";
+        voiceTurnTimer = null;
+
+        if (!finalText || !state.voiceChatActive) {
+          return;
+        }
+        if (looksLikeAssistantEcho(finalText)) {
+          return;
+        }
+
+        const existing = inputEl.value.trimEnd();
+        inputEl.value = existing ? `${existing}\n${finalText}` : finalText;
+        inputEl.focus();
+        inputEl.setSelectionRange(inputEl.value.length, inputEl.value.length);
+        setVoiceStatus("语音对话：已识别，请点击“提交回答并继续追问”", true);
+        schedulePrefetch();
+      }, 220);
+    }
+
+    function stopVoiceConversation(silent = false) {
+      clearVoiceTurnTimer();
+      voiceTurnBuffer = "";
+      state.voiceChatActive = false;
+      state.speaking = false;
+      ignoreRecognitionUntil = 0;
+      lastAssistantSpeechText = "";
+      lastAssistantSpeechEndAt = 0;
+      stopCurrentEdgeAudio();
+
+      if (state.requestController) {
+        state.requestController.abort();
+        state.requestController = null;
+      }
+
+      if (isRecording) {
+        stopVoiceRecognition();
+      }
+
+      voiceChatBtn.textContent = "开启语音对话";
+      if (!silent) {
+        setVoiceStatus("语音对话已关闭");
+      }
+      setGenerating(state.generating);
+    }
+
+    async function startVoiceConversation() {
+      setError("");
+      if (!canVoiceConversation) {
+        setError("语音对话需要 Microsoft Edge 浏览器，并允许麦克风权限。");
+        return;
+      }
+      if (isRecording || isTranscribing) {
+        setError("请先结束语音转文字并等待转写完成，再开启语音对话。");
+        return;
+      }
+      const micReady = await ensureMicPermission(true);
+      if (!micReady) {
+        return;
+      }
+      if (state.voiceChatActive) {
+        return;
+      }
+      if (!state.started) {
+        await startSession();
+        if (!state.started) {
+          return;
+        }
+      }
+
+      state.voiceChatActive = true;
+      voiceChatBtn.textContent = "结束语音对话";
+      setGenerating(state.generating);
+      setStatus("语音对话中");
+      setVoiceStatus("语音对话已开启，准备监听...", true);
+
+      const latestAssistant = [...state.messages].reverse().find((item) => item.role === "assistant" && typeof item.content === "string");
+      if (latestAssistant?.content) {
+        await speakAssistantVoice(latestAssistant.content);
+      }
+
+      if (state.voiceChatActive) {
+        setVoiceStatus("语音对话：持续监听中...", true);
+        startListeningForVoiceChat();
+      }
+    }
+
+    async function toggleVoiceConversation() {
+      if (state.voiceChatActive) {
+        stopVoiceConversation();
+      } else {
+        await startVoiceConversation();
+      }
+    }
+
+    async function sendReply(options = {}) {
+      const { fromVoice = false } = options;
+      const shouldVoicePlay = fromVoice || state.voiceChatActive;
+
+      if (!state.started) {
+        setError("请先点击“开始辅导”。");
+        return;
+      }
+      if (state.generating) {
+        return;
+      }
+      if (isTranscribing) {
+        setError("语音正在转写中，请稍候完成后再提交。");
+        return;
+      }
+      if (!state.voiceChatActive && mediaRecorder && mediaRecorder.state !== "inactive") {
+        setError("请先点击“停止语音转写”，并等待转写完成后再提交。");
+        return;
+      }
+
+      if (!state.voiceChatActive && isRecording) {
+        stopVoiceRecognition();
+      }
+      clearVoiceTurnTimer();
+      voiceTurnBuffer = "";
+
+      const userMessage = buildUserMessage();
+      if (!userMessage) {
+        setError("请先输入回答，或上传一张题目图片。");
+        return;
+      }
+
+      setError("");
+      setGenerating(true);
+      setStatus(shouldVoicePlay ? "低延迟语音回复中..." : "导师思考中...");
+
+      const plainUserText = typeof userMessage.content === "string" ? userMessage.content : "[已提交文字+图片]";
+      addMessage("user", plainUserText);
+      const assistantMsg = addMessage("assistant", "");
+
+      try {
+        const key = buildUserMessageKey(userMessage);
+        let answer = "";
+        let cachedAudioBlob = null;
+        let usedPrefetch = false;
+
+        if (prefetchCache && prefetchCache.key === key) {
+          answer = prefetchCache.answerText;
+          cachedAudioBlob = prefetchCache.audioBlob || null;
+          usedPrefetch = true;
+        } else if (prefetchInFlightKey === key && prefetchInFlightPromise) {
+          await Promise.race([
+            prefetchInFlightPromise,
+            new Promise((resolve) => setTimeout(resolve, 180))
+          ]);
+          if (prefetchCache && prefetchCache.key === key) {
+            answer = prefetchCache.answerText;
+            cachedAudioBlob = prefetchCache.audioBlob || null;
+            usedPrefetch = true;
+          }
+        }
+
+        if (usedPrefetch) {
+          state.messages.push(userMessage);
+          state.messages.push({ role: "assistant", content: answer });
+          assistantMsg.textNode.textContent = answer;
+          clearPrefetchCache();
+        } else {
+          if (prefetchController) {
+            abortPrefetchRequest();
+          }
+          answer = await askTutor(userMessage, (partial) => {
+            assistantMsg.textNode.textContent = partial;
+            chat.scrollTop = chat.scrollHeight;
+          });
+          assistantMsg.textNode.textContent = answer;
+        }
+
+        setRound(state.round + 1);
+        setStatus("辅导中");
+        clearInputArea();
+
+        if (shouldVoicePlay) {
+          await speakAssistantVoice(answer, cachedAudioBlob);
+          if (state.voiceChatActive) {
+            setStatus("语音对话中");
+          }
+        }
+      } catch (err) {
+        if (isAbortError(err)) {
+          setStatus("已停止");
+          if (!assistantMsg.textNode.textContent.trim()) {
+            assistantMsg.textNode.textContent = "已停止生成。";
+          }
+        } else {
+          setStatus("请求失败", true);
+          setError(`请求失败：${err.message || err}`);
+          assistantMsg.textNode.textContent = "请求失败，请重试。";
+        }
+      } finally {
+        setGenerating(false);
+        if (state.voiceChatActive) {
+          setVoiceStatus("语音对话：持续监听中...", true);
+          startListeningForVoiceChat();
+        }
+      }
+    }
+
+    async function makeSummary() {
+      if (!state.started) {
+        setError("请先开始辅导。");
+        return;
+      }
+      if (state.generating) {
+        return;
+      }
+      if (!state.voiceChatActive && isRecording) {
+        stopVoiceRecognition();
+      }
+
+      setError("");
+      setGenerating(true);
+      setStatus("正在生成总结...");
+      const assistantMsg = addMessage("assistant", "正在整理...");
+
+      try {
+        const summary = await askTutor(
+          { role: "user", content: "请给我阶段总结：1个优点，1个关键短板，下一轮我该怎么回答更好。不要给标准答案。" },
+          (partial) => {
+            assistantMsg.textNode.textContent = partial;
+            chat.scrollTop = chat.scrollHeight;
+          }
+        );
+
+        assistantMsg.textNode.textContent = `总结：\n${summary}`;
+        setStatus("辅导中");
+      } catch (err) {
+        setStatus("总结失败", true);
+        setError(`总结失败：${err.message || err}`);
+        assistantMsg.textNode.textContent = "总结失败，请重试。";
+      } finally {
+        setGenerating(false);
+        if (state.voiceChatActive) {
+          setVoiceStatus("语音对话：持续监听中...", true);
+          startListeningForVoiceChat();
+        }
+      }
+    }
+
+    function initVoiceRecognition() {
+      if (!canVoiceInput) {
+        voiceBtn.disabled = true;
+        voiceChatBtn.disabled = true;
+        setVoiceStatus("当前浏览器不支持语音输入");
+        return;
+      }
+
+      if (isSpeechSupported) {
+        recognition = new SpeechRecognition();
+        recognition.lang = "zh-CN";
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.maxAlternatives = 1;
+
+        recognition.onstart = () => {
+          isRecording = true;
+          if (state.voiceChatActive) {
+            setVoiceStatus("语音对话：正在听你说...", true);
+          } else {
+            voiceBtn.textContent = "停止语音转写";
+            setVoiceStatus("正在听写...", true);
+          }
+        };
+
+        recognition.onend = () => {
+          isRecording = false;
+          if (state.voiceChatActive) {
+            if (state.generating || state.speaking) {
+              setVoiceStatus("语音对话：等待导师回复...", true);
+            } else {
+              setVoiceStatus("语音对话：持续监听中...", true);
+              window.setTimeout(() => startListeningForVoiceChat(), 120);
+            }
+            return;
+          }
+
+          voiceBtn.textContent = "语音转文字";
+          if (!state.generating) {
+            setVoiceStatus("已停止");
+          }
+        };
+
+        recognition.onerror = (event) => {
+          isRecording = false;
+          if (!state.voiceChatActive) {
+            voiceBtn.textContent = "语音转文字";
+          }
+
+          const errCode = String(event?.error || "");
+          const shouldFallbackToRecorder = !state.voiceChatActive &&
+            canUseMediaRecorder &&
+            ["not-allowed", "service-not-allowed", "audio-capture", "network", "language-not-supported"].includes(errCode);
+
+          if (shouldFallbackToRecorder) {
+            setVoiceStatus("切换通用转写中...", true);
+            void startMediaRecorderInput();
+            return;
+          }
+
+          if (event.error !== "aborted") {
+            setError(`语音识别失败：${event.error || "未知错误"}`);
+          }
+          setVoiceStatus("识别失败");
+
+          if (state.voiceChatActive && !state.generating && !state.speaking) {
+            window.setTimeout(() => startListeningForVoiceChat(), 260);
+          }
+        };
+
+        recognition.onresult = (event) => {
+          let finalText = "";
+          let interimText = "";
+
+          for (let i = event.resultIndex; i < event.results.length; i += 1) {
+            const transcript = event.results[i][0]?.transcript || "";
+            if (event.results[i].isFinal) {
+              finalText += transcript;
+            } else {
+              interimText += transcript;
+            }
+          }
+
+          if (state.voiceChatActive) {
+            if (state.generating || state.speaking) {
+              return;
+            }
+            if (Date.now() < ignoreRecognitionUntil) {
+              return;
+            }
+            if (interimText.trim()) {
+              setVoiceStatus(`语音对话：${interimText.trim().slice(0, 24)}...`, true);
+            }
+            if (finalText.trim()) {
+              queueVoiceTurn(finalText.trim());
+            }
+            return;
+          }
+
+          if (finalText.trim()) {
+            appendRecognizedTextToInput(finalText.trim());
+          }
+
+          if (interimText.trim()) {
+            setVoiceStatus(`正在听写：${interimText.trim().slice(0, 24)}...`, true);
+          } else if (isRecording) {
+            setVoiceStatus("正在听写...", true);
+          }
+        };
+      } else {
+        recognition = null;
+      }
+
+      voiceBtn.disabled = false;
+      if (!canVoiceConversation) {
+        voiceChatBtn.disabled = true;
+        setVoiceStatus("可语音转写；语音对话需用 Edge 浏览器");
+      } else {
+        voiceChatBtn.disabled = false;
+        setVoiceStatus("未开始");
+      }
+    }
+
+    async function toggleVoiceInput() {
+      setError("");
+      if (!canVoiceInput) {
+        setError("当前浏览器不支持语音输入。");
+        return;
+      }
+      if (state.voiceChatActive) {
+        setError("语音对话进行中，请先结束语音对话再使用语音转文字。");
+        return;
+      }
+      if (state.generating) {
+        setError("AI 回复中，请稍后再开启语音输入。");
+        return;
+      }
+      if (isTranscribing) {
+        setError("语音正在转写中，请稍候。");
+        return;
+      }
+
+      if (isRecording) {
+        stopVoiceRecognition();
+        return;
+      }
+
+      if (isSpeechSupported && recognition) {
+        try {
+          recognition.start();
+        } catch (err) {
+          setVoiceStatus("切换通用转写中...", true);
+          await startMediaRecorderInput();
+        }
+        return;
+      }
+
+      await startMediaRecorderInput();
+    }
+
+    function resetView() {
+      if (state.requestController) {
+        state.requestController.abort();
+        state.requestController = null;
+      }
+      transcriptionGuard += 1;
+      isTranscribing = false;
+
+      stopVoiceConversation(true);
+      clearVoiceTurnTimer();
+      voiceTurnBuffer = "";
+      clearPrefetchTimer();
+      abortPrefetchRequest();
+      clearPrefetchCache();
+      stopVoiceRecognition();
+      stopCurrentEdgeAudio();
+
+      state.generating = false;
+      state.started = false;
+      state.messages = [];
+      state.speaking = false;
+      clearInputArea();
+
+      chat.innerHTML = "";
+      const init = document.createElement("div");
+      init.className = "msg";
+      init.innerHTML = '<span class="role">系统提示</span>点击“开始辅导”后，导师会先发起第一轮提问。';
+      chat.appendChild(init);
+
+      setRound(0);
+      setError("");
+      setStatus("未开始");
+      setGenerating(false);
+
+      if (!canVoiceInput) {
+        setVoiceStatus("当前浏览器不支持语音输入");
+      } else {
+        voiceBtn.textContent = "语音转文字";
+        voiceChatBtn.textContent = "开启语音对话";
+        if (isEdgeTtsSupported) {
+          setVoiceStatus("未开始");
+        } else {
+          setVoiceStatus("可语音转写；语音对话需用 Edge 浏览器");
+        }
+      }
+    }
+
+    imageInputEl.addEventListener("change", async (event) => {
+      setError("");
+      const file = event.target.files?.[0];
+      if (!file) {
+        state.imageDataUrl = "";
+        imagePreviewEl.textContent = "未选择图片";
+        schedulePrefetch();
+        return;
+      }
+
+      if (!file.type.startsWith("image/")) {
+        setError("仅支持图片文件。");
+        imageInputEl.value = "";
+        return;
+      }
+
+      if (file.size > 5 * 1024 * 1024) {
+        setError("图片请控制在 5MB 以内。");
+        imageInputEl.value = "";
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.imageDataUrl = String(reader.result || "");
+        imagePreviewEl.textContent = `已选择：${file.name}`;
+        schedulePrefetch();
+      };
+      reader.onerror = () => {
+        setError("图片读取失败，请重试。");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    startBtn.addEventListener("click", startSession);
+    sendBtn.addEventListener("click", () => sendReply());
+    summaryBtn.addEventListener("click", makeSummary);
+    resetBtn.addEventListener("click", resetView);
+    voiceBtn.addEventListener("click", toggleVoiceInput);
+    voiceChatBtn.addEventListener("click", () => toggleVoiceConversation());
+
+    inputEl.addEventListener("input", () => {
+      schedulePrefetch();
+    });
+
+    inputEl.addEventListener("keydown", (event) => {
+      if (event.isComposing) {
+        return;
+      }
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        sendReply();
+      }
+    });
+
+    initVoiceRecognition();
+    resetView();
+  </script>
+</body>
+</html>

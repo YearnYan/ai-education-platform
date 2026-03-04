@@ -1,0 +1,879 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>一键备课 - AI一键生成备课内容</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://unpkg.com/docx@8.2.0/build/index.iife.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <style>
+        :root {
+            --bg-cream: #FAF7F2;
+            --bg-warm: #F5F0E8;
+            --text-primary: #2C2416;
+            --text-secondary: #6B5D4D;
+            --accent-terracotta: #C4704B;
+            --accent-sage: #7A9E7E;
+            --accent-gold: #D4A853;
+            --border-light: #E8E0D4;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: var(--bg-cream);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+        .container {
+            display: flex;
+            min-height: 100vh;
+            padding: 0;
+        }
+        /* 宸﹀垪 */
+        .left-panel {
+            width: 340px;
+            min-width: 340px;
+            background: white;
+            border-right: 1px solid var(--border-light);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            max-height: 100vh;
+        }
+        /* 右列 */
+        .right-panel {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            max-height: 100vh;
+        }
+        header {
+            text-align: center;
+            padding: 1rem 0 1.5rem;
+        }
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--accent-terracotta), var(--accent-gold));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Noto Serif SC', serif;
+            font-weight: 700;
+            color: white;
+            font-size: 1.5rem;
+        }
+        .logo-text {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        .logo-text span { color: var(--accent-terracotta); }
+        header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+        /* 上传区域 */
+        .upload-section {
+            background: var(--bg-warm);
+            border-radius: 16px;
+            padding: 1.5rem;
+            border: 1px solid var(--border-light);
+            margin-bottom: 1rem;
+        }
+        .upload-area {
+            border: 2px dashed var(--border-light);
+            border-radius: 12px;
+            padding: 1.5rem 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+        .upload-area:hover {
+            border-color: var(--accent-terracotta);
+            background: rgba(196, 112, 75, 0.05);
+        }
+        .upload-area.dragover {
+            border-color: var(--accent-terracotta);
+            background: rgba(196, 112, 75, 0.1);
+        }
+        .upload-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        .upload-area h3 {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 1rem;
+            margin-bottom: 0.3rem;
+        }
+        .upload-area p {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+        }
+        #fileInput { display: none; }
+        /* 预览区 */
+        .preview-area {
+            margin-top: 1.5rem;
+            display: none;
+        }
+        .preview-area.active { display: block; }
+        .preview-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+        .preview-item {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            aspect-ratio: 3/4;
+            border: 1px solid var(--border-light);
+        }
+        .preview-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .preview-item .remove-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 28px;
+            height: 28px;
+            background: rgba(0,0,0,0.6);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        /* 生成按钮 */
+        .generate-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--accent-terracotta), var(--accent-gold));
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(196, 112, 75, 0.3);
+        }
+        .generate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .spinner {
+            width: 22px;
+            height: 22px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            display: none;
+        }
+        .generate-btn.loading .spinner { display: block; }
+        .generate-btn.loading .btn-text { display: none; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* 结果区域 */
+        .result-section {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            border: 1px solid var(--border-light);
+            min-height: calc(100vh - 4rem);
+        }
+        .result-section.active { display: block; }
+        .result-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 400px;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+        .result-placeholder-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        .result-placeholder p {
+            font-size: 1.1rem;
+        }
+        .result-header {
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-light);
+        }
+        .result-section.active .result-header { display: flex; }
+        .result-section.active .result-placeholder { display: none; }
+        .result-title {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 1.4rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .download-btns {
+            display: flex;
+            gap: 0.75rem;
+        }
+        .download-btn {
+            padding: 0.6rem 1.2rem;
+            border: 1px solid var(--border-light);
+            background: white;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-family: inherit;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .download-btn:hover {
+            border-color: var(--accent-sage);
+            color: var(--accent-sage);
+            background: rgba(122, 158, 126, 0.05);
+        }
+        .download-btn.primary {
+            background: var(--accent-sage);
+            border-color: var(--accent-sage);
+            color: white;
+        }
+        .download-btn.primary:hover {
+            background: #6a8e6e;
+        }
+        /* 鍐呭鏍峰紡 */
+        .result-content {
+            line-height: 1.9;
+            font-size: 1rem;
+        }
+        .result-content h2 {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 1.5rem;
+            color: var(--accent-terracotta);
+            margin: 2rem 0 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--accent-terracotta);
+        }
+        .result-content h2:first-child { margin-top: 0; }
+        .result-content h3 {
+            font-size: 1.15rem;
+            color: var(--text-primary);
+            margin: 1.5rem 0 0.75rem;
+        }
+        .result-content p { margin: 0.75rem 0; }
+        .result-content ul, .result-content ol {
+            padding-left: 1.5rem;
+            margin: 0.75rem 0;
+        }
+        .result-content li { margin: 0.4rem 0; }
+        .result-content strong { color: var(--accent-terracotta); }
+        .result-content .section-box {
+            background: var(--bg-warm);
+            padding: 1.25rem;
+            border-radius: 12px;
+            margin: 1rem 0;
+        }
+        /* 加载状态 */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(250, 247, 242, 0.95);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        .loading-overlay.active { display: flex; }
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid var(--border-light);
+            border-top-color: var(--accent-terracotta);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        .loading-text {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+        }
+        .loading-progress {
+            font-size: 0.9rem;
+            color: var(--accent-terracotta);
+        }
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            padding: 1rem 1.5rem;
+            background: var(--text-primary);
+            color: white;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            z-index: 1100;
+            opacity: 0;
+            transition: all 0.4s ease;
+        }
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+        .toast.error { background: #c0392b; }
+        /* 椤佃剼 */
+        footer {
+            text-align: center;
+            padding: 1rem 0;
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            margin-top: auto;
+        }
+        @media (max-width: 900px) {
+            .container { flex-direction: column; }
+            .left-panel {
+                width: 100%;
+                min-width: auto;
+                max-height: none;
+                border-right: none;
+                border-bottom: 1px solid var(--border-light);
+            }
+            .right-panel {
+                max-height: none;
+            }
+            .result-section {
+                min-height: auto;
+            }
+        }
+        @media (max-width: 600px) {
+            .left-panel { padding: 1rem; }
+            .right-panel { padding: 1rem; }
+            .result-section { padding: 1rem; }
+            .download-btns { flex-direction: column; width: 100%; }
+            .download-btn { justify-content: center; }
+        }
+</style>
+</head>
+<body>
+    <div class="container">
+        <!-- 左列：功能区 -->
+        <div class="left-panel">
+            <header>
+                <div class="logo">
+                    <div class="logo-icon">课</div>
+                    <div class="logo-text">一键备课</div>
+                </div>
+                <p>上传教材图片，AI一键生成备课内容</p>
+            </header>
+
+            <!-- 上传区域 -->
+            <section class="upload-section">
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">📚</div>
+                    <h3>点击或拖拽上传教材图片</h3>
+                    <p>支持 JPG、PNG 格式，可上传多张</p>
+                </div>
+                <input type="file" id="fileInput" accept="image/*" multiple>
+
+                <div class="preview-area" id="previewArea">
+                    <div class="preview-grid" id="previewGrid"></div>
+                    <button class="generate-btn" id="generateBtn" onclick="generateContent()">
+                        <span class="spinner"></span>
+                        <span class="btn-text">✨ AI生成备课内容</span>
+                    </button>
+                </div>
+            </section>
+
+            <footer>
+                一键备课 · 让每一位老师都能轻松备课
+            </footer>
+        </div>
+
+        <!-- 右列：结果输出区 -->
+        <div class="right-panel">
+            <section class="result-section" id="resultSection">
+                <div class="result-placeholder">
+                    <div class="result-placeholder-icon">📄</div>
+                    <p>上传教材图片后，AI生成的备课内容将显示在这里</p>
+                </div>
+                <div class="result-header">
+                    <div class="result-title">📄 备课内容</div>
+                    <div class="download-btns">
+                        <button class="download-btn" onclick="downloadPDF()">📑 下载PDF</button>
+                        <button class="download-btn primary" onclick="downloadWord()">📝 下载Word</button>
+                    </div>
+                </div>
+                <div class="result-content" id="resultContent"></div>
+            </section>
+        </div>
+    </div>
+
+    <!-- 加载遮罩 -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">AI正在分析教材内容...</div>
+        <div class="loading-progress" id="loadingProgress">请稍候</div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // 閰嶇疆
+        const API_URL = 'https://api.linapi.net/v1/chat/completions';
+        const API_KEY = 'sk-A8sEega8Z3C8mkh98V1ZfWm9xVVcqw27Q4kF5G9VBY8Y1uHQ';
+        const MODEL = 'gemini-3-pro-preview';
+
+        // 存储上传的图片
+        let uploadedImages = [];
+
+        // DOM鍏冪礌
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const previewArea = document.getElementById('previewArea');
+        const previewGrid = document.getElementById('previewGrid');
+        const generateBtn = document.getElementById('generateBtn');
+        const resultSection = document.getElementById('resultSection');
+        const resultContent = document.getElementById('resultContent');
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        const loadingProgress = document.getElementById('loadingProgress');
+
+        // 点击上传区域
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        // 拖拽上传
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            handleFiles(e.dataTransfer.files);
+        });
+
+        // 文件选择
+        fileInput.addEventListener('change', (e) => {
+            handleFiles(e.target.files);
+        });
+
+        // 处理文件
+        function handleFiles(files) {
+            for (let file of files) {
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        uploadedImages.push({
+                            file: file,
+                            base64: e.target.result
+                        });
+                        renderPreviews();
+                    };
+                    reader.readAsDataURL(file);
+                }
+            }
+        }
+
+        // 渲染预览
+        function renderPreviews() {
+            previewGrid.innerHTML = '';
+            uploadedImages.forEach((img, index) => {
+                const div = document.createElement('div');
+                div.className = 'preview-item';
+                div.innerHTML = `
+                    <img src="${img.base64}" alt="预览">
+                    <button class="remove-btn" onclick="removeImage(${index})">脳</button>
+                `;
+                previewGrid.appendChild(div);
+            });
+            previewArea.classList.toggle('active', uploadedImages.length > 0);
+        }
+
+        // 移除图片
+        function removeImage(index) {
+            uploadedImages.splice(index, 1);
+            renderPreviews();
+        }
+
+        // 显示Toast
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast' + (isError ? ' error' : '');
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // 更新加载进度
+        function updateProgress(text) {
+            loadingProgress.textContent = text;
+        }
+
+        // 生成备课内容
+        async function generateContent() {
+            if (uploadedImages.length === 0) {
+                showToast('请先上传教材图片', true);
+                return;
+            }
+
+            // 显示加载状态
+            loadingOverlay.classList.add('active');
+            generateBtn.disabled = true;
+            updateProgress('正在识别教材内容...');
+
+            try {
+
+                // 构建消息内容
+                const imageContents = uploadedImages.map(img => ({
+                    type: 'image_url',
+                    image_url: {
+                        url: img.base64
+                    }
+                }));
+
+                const prompt = `你是一位经验丰富的K12教师备课专家。请仔细分析上传的教材图片内容，然后生成完整的备课材料。
+请按以下格式输出（使用HTML格式）：
+
+<h2>📌 课文信息</h2>
+<p><strong>课题：</strong>[识别出的课题名称]</p>
+<p><strong>学科：</strong>[学科]</p>
+<p><strong>适用年级：</strong>[年级]</p>
+<p><strong>课时安排：</strong>[建议课时]</p>
+
+<h2>🎯 教学目标</h2>
+<h3>知识与技能</h3>
+<ul><li>[具体目标1]</li><li>[具体目标2]</li></ul>
+<h3>过程与方法</h3>
+<ul><li>[具体目标]</li></ul>
+<h3>情感态度与价值观</h3>
+<ul><li>[具体目标]</li></ul>
+
+<h2>📍 教学重难点</h2>
+<h3>教学重点</h3>
+<ul><li>[重点1]</li><li>[重点2]</li></ul>
+<h3>教学难点</h3>
+<ul><li>[难点1]</li></ul>
+
+<h2>📎 教学过程</h2>
+<h3>一、导入新课（5分钟）</h3>
+<p>[详细的导入设计，包括具体的问题或活动]</p>
+
+<h3>二、新课讲授（25分钟）</h3>
+<p>[详细的教学步骤，分点说明]</p>
+
+<h3>三、合作探究（10分钟）</h3>
+<p>[小组活动设计]</p>
+
+<h3>四、巩固练习（8分钟）</h3>
+<p>[练习题设计]</p>
+
+<h3>五、课堂小结（2分钟）</h3>
+<p>[总结要点]</p>
+
+<h2>📘 板书设计</h2>
+<div class="section-box">
+[板书内容，用简洁的结构展示]
+</div>
+
+<h2>✅ 课堂练习题</h2>
+<h3>基础题</h3>
+<ol><li>[题目1]</li><li>[题目2]</li><li>[题目3]</li></ol>
+<h3>提高题</h3>
+<ol><li>[题目1]</li><li>[题目2]</li></ol>
+
+<h2>📝 课后作业</h2>
+<h3>必做作业</h3>
+<ul><li>[作业1]</li><li>[作业2]</li></ul>
+<h3>选做作业</h3>
+<ul><li>[拓展作业]</li></ul>
+
+<h2>💡 教学反思</h2>
+<p>[预设的教学反思要点，供课后填写]</p>
+
+请根据教材图片的实际内容，生成详细、专业、可直接使用的备课材料。内容要具体，不要使用占位符。`;
+
+                updateProgress('AI正在生成备课内容...');
+
+                // 调用API
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${API_KEY}`
+                    },
+                    body: JSON.stringify({
+                        model: MODEL,
+                        messages: [
+                            {
+                                role: 'user',
+                                content: [
+                                    { type: 'text', text: prompt },
+                                    ...imageContents
+                                ]
+                            }
+                        ],
+                        max_tokens: 8000,
+                        temperature: 0.7
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API请求失败: ${response.status}`);
+                }
+
+                const data = await response.json();
+                const content = data.choices[0].message.content;
+
+                // 显示结果
+                resultContent.innerHTML = content;
+                resultSection.classList.add('active');
+
+                // 滚动到结果区域
+                resultSection.scrollIntoView({ behavior: 'smooth' });
+
+                showToast('备课内容生成成功！');
+
+            } catch (error) {
+                console.error('生成失败:', error);
+                showToast('生成失败: ' + error.message, true);
+            } finally {
+                loadingOverlay.classList.remove('active');
+                generateBtn.disabled = false;
+            }
+        }
+
+        // 下载PDF
+        // 动态加载脚本，避免第三方库未加载导致导出失败
+        function loadScript(src) {
+            return new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = src;
+                script.async = true;
+                script.onload = () => resolve();
+                script.onerror = () => reject(new Error(`脚本加载失败: ${src}`));
+                document.head.appendChild(script);
+            });
+        }
+
+        const DOCX_CDN_LIST = [
+            'https://unpkg.com/docx@8.2.0/build/index.iife.js',
+            'https://cdn.jsdelivr.net/npm/docx@8.2.0/build/index.iife.js'
+        ];
+
+        let docxLoadPromise = null;
+
+        async function ensureDocxLoaded() {
+            if (typeof window.docx !== 'undefined') {
+                return window.docx;
+            }
+
+            if (!docxLoadPromise) {
+                docxLoadPromise = (async () => {
+                    let lastError = null;
+
+                    for (const src of DOCX_CDN_LIST) {
+                        try {
+                            await loadScript(src);
+                            if (typeof window.docx !== 'undefined') {
+                                return window.docx;
+                            }
+                        } catch (error) {
+                            lastError = error;
+                        }
+                    }
+
+                    throw lastError || new Error('docx库未加载');
+                })();
+            }
+
+            try {
+                return await docxLoadPromise;
+            } catch (error) {
+                docxLoadPromise = null;
+                throw error;
+            }
+        }
+
+        // 统一保存文件，兼容FileSaver不可用场景
+        function saveBlobFile(blob, filename) {
+            if (typeof saveAs === 'function') {
+                try {
+                    saveAs(blob, filename);
+                    return;
+                } catch (error) {
+                    console.warn('saveAs失败，使用原生下载回退:', error);
+                }
+            }
+
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.href = url;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        // docx库不可用时，回退为可被Word打开的doc文件
+        function exportWordByHtmlFallback(resultElement) {
+            const html = `<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>${resultElement.innerHTML}</body></html>`;
+            return new Blob(['\ufeff', html], {
+                type: 'application/msword;charset=utf-8'
+            });
+        }
+
+        function downloadPDF() {
+            const element = document.getElementById('resultContent');
+            const title = element.querySelector('h2')?.nextElementSibling?.textContent || '备课内容';
+
+            const opt = {
+                margin: [15, 15, 15, 15],
+                filename: `备课内容_${new Date().toLocaleDateString()}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            showToast('正在生成PDF...');
+
+            html2pdf().set(opt).from(element).save().then(() => {
+                showToast('PDF下载成功！');
+            }).catch(err => {
+                showToast('PDF生成失败', true);
+            });
+        }
+
+        // 下载Word
+        async function downloadWord() {
+            showToast('正在生成Word文档...');
+
+            try {
+                const docxLib = await ensureDocxLoaded();
+                const Document = docxLib.Document;
+                const Packer = docxLib.Packer;
+                const Paragraph = docxLib.Paragraph;
+                const TextRun = docxLib.TextRun;
+                const HeadingLevel = docxLib.HeadingLevel;
+
+                // 获取纯文本内容
+                const content = resultContent.innerText;
+                const lines = content.split('\n').filter(line => line.trim());
+
+                // 清洗导出文本：移除标题前的emoji/乱码符号，避免Word中出现不可读字符
+                const sanitizeWordLine = (text) => {
+                    return text
+                        .replace(/^(?:[📌🎯📍📎📘✅📝💡📄📚📑✨])+\s*/u, '')
+                        .replace(/^(?:馃摉|馃幆|馃搶|馃摎|馃摑|鉁忥笍|馃搵|馃挕)+\s*/g, '')
+                        .replace(/^(?:�)+\s*/g, '')
+                        .replace(/(?:馃摉|馃幆|馃搶|馃摎|馃摑|鉁忥笍|馃搵|馃挕)/g, '')
+                        .trim();
+                };
+
+                const children = [];
+
+                lines.forEach(line => {
+                    line = line.trim();
+                    const cleanLine = sanitizeWordLine(line);
+                    if (!cleanLine) return;
+
+                    // 检测标题（主标题与副标题）
+                    const isMainHeading = /^(课文信息|教学目标|教学重难点|教学过程|板书设计|课堂练习|课堂练习题|课后作业|教学反思)/.test(cleanLine);
+                    const isSubHeading = /^([一二三四五六七八九十]+[、.]|知识与技能|过程与方法|情感态度|教学重点|教学难点|基础题|提高题|必做作业|选做作业)/.test(cleanLine);
+
+                    if (isMainHeading) {
+                        children.push(new Paragraph({
+                            children: [new TextRun({ text: cleanLine, bold: true, size: 32 })],
+                            spacing: { before: 400, after: 200 }
+                        }));
+                    } else if (isSubHeading) {
+                        children.push(new Paragraph({
+                            children: [new TextRun({ text: cleanLine, bold: true, size: 28 })],
+                            spacing: { before: 300, after: 150 }
+                        }));
+                    } else {
+                        children.push(new Paragraph({
+                            children: [new TextRun({ text: cleanLine, size: 24 })],
+                            spacing: { after: 120 }
+                        }));
+                    }
+                });
+
+                const doc = new Document({
+                    sections: [{
+                        properties: {},
+                        children: children
+                    }]
+                });
+
+                const blob = await Packer.toBlob(doc);
+                saveBlobFile(blob, `备课内容_${new Date().toLocaleDateString()}.docx`);
+
+                showToast('Word文档下载成功！');
+            } catch (error) {
+                console.error('Word生成失败:', error);
+                try {
+                    const fallbackBlob = exportWordByHtmlFallback(resultContent);
+                    saveBlobFile(fallbackBlob, `备课内容_${new Date().toLocaleDateString()}.doc`);
+                    showToast('Word文档下载成功！');
+                } catch (fallbackError) {
+                    console.error('Word兜底导出失败:', fallbackError);
+                    showToast('Word生成失败: ' + error.message, true);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+

@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能教案架构师 - 赛博教育版</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Noto+Sans+SC:wght@300;400;500;700&family=Zhi+Mang+Xing&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-space: #0b1016;
+            /* 深邃蓝黑 */
+            --glass-panel: rgba(22, 33, 46, 0.85);
+            --holo-cyan: #4ff;
+            --holo-gold: #fdbf59;
+            --holo-text: #cde;
+            --border-highlight: rgba(68, 255, 255, 0.3);
+            --chalk-white: rgba(255, 255, 255, 0.95);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-space);
+            /* 更细腻的网格背景 */
+            background-image:
+                linear-gradient(rgba(68, 255, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(68, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+            color: var(--holo-text);
+            font-family: 'Noto Sans SC', sans-serif;
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* 左侧控制台 */
+        .console-panel {
+            width: 320px;
+            background: var(--glass-panel);
+            backdrop-filter: blur(12px);
+            border-right: 1px solid var(--border-highlight);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.6);
+            z-index: 10;
+        }
+
+        .brand-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--holo-cyan);
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+            border-bottom: 2px solid var(--holo-cyan);
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand-subtitle {
+            font-size: 0.75rem;
+            color: #789;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--holo-gold);
+            margin-bottom: 6px;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid #345;
+            color: white;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: inherit;
+            transition: 0.3s;
+            font-size: 0.95rem;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--holo-cyan);
+            box-shadow: 0 0 8px rgba(0, 255, 255, 0.2);
+        }
+
+        /* 按钮样式优化 */
+        .btn-core {
+            margin-top: auto;
+            background: rgba(0, 255, 255, 0.1);
+            border: 1px solid var(--holo-cyan);
+            color: var(--holo-cyan);
+            padding: 14px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            border-radius: 4px;
+        }
+
+        .btn-core:hover {
+            background: var(--holo-cyan);
+            color: #000;
+            box-shadow: 0 0 20px var(--holo-cyan);
+        }
+
+        .btn-demo {
+            background: transparent;
+            border: 1px dashed #789;
+            color: #789;
+            padding: 10px;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            width: 100%;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .btn-demo:hover {
+            border-color: var(--holo-gold);
+            color: var(--holo-gold);
+        }
+
+        /* 教案要求补充提示和快捷按钮 */
+        .goal-hint {
+            font-size: 0.75rem;
+            color: #789;
+            margin-top: 6px;
+            line-height: 1.4;
+        }
+
+        .quick-prompts {
+            margin-top: 8px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .quick-prompt-label {
+            font-size: 0.7rem;
+            color: #567;
+        }
+
+        .quick-prompt {
+            font-size: 0.7rem;
+            padding: 3px 8px;
+            background: rgba(0, 180, 180, 0.1);
+            border: 1px solid rgba(0, 180, 180, 0.3);
+            border-radius: 12px;
+            color: #8ab;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quick-prompt:hover {
+            background: rgba(0, 180, 180, 0.2);
+            border-color: var(--holo-cyan);
+            color: var(--holo-cyan);
+        }
+
+        /* 主工作区 */
+        .workspace-area {
+            flex: 1;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            height: 100vh;
+            overflow: hidden;
+            /* 防止整体滚动，内部区域独立滚动 */
+        }
+
+        /* 时间轴区域 */
+        .timeline-box {
+            height: 35%;
+            /* 调整占比 */
+            background: rgba(13, 19, 28, 0.6);
+            border: 1px solid #234;
+            border-radius: 8px;
+            padding: 15px 20px;
+            display: flex;
+            flex-direction: column;
+            min-height: 200px;
+        }
+
+        .box-header {
+            font-size: 0.9rem;
+            color: #789;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #234;
+            padding-bottom: 5px;
+        }
+
+        .timeline-scroll {
+            flex: 1;
+            display: flex;
+            align-items: flex-start;
+            /* Fix align: top to avoid cutoff */
+            overflow-x: auto;
+            gap: 30px;
+            padding: 25px 20px;
+            /* Increase top padding */
+            /* 隐藏滚动条但保留功能 */
+            scrollbar-width: thin;
+            scrollbar-color: var(--holo-cyan) transparent;
+        }
+
+        /* 节点设计 */
+        .node-card {
+            min-width: 240px;
+            max-width: 240px;
+            background: rgba(0, 50, 60, 0.4);
+            border: 1px solid rgba(0, 255, 255, 0.15);
+            padding: 15px;
+            border-radius: 6px;
+            position: relative;
+            transition: 0.3s;
+            flex-shrink: 0;
+            margin-top: 10px;
+            /* Extra safe margin */
+        }
+
+        .node-card:hover {
+            border-color: var(--holo-cyan);
+            background: rgba(0, 50, 60, 0.6);
+            transform: translateY(-2px);
+            z-index: 5;
+        }
+
+        .node-card::before {
+            content: '';
+            position: absolute;
+            top: -16px;
+            left: 50%;
+            width: 2px;
+            height: 16px;
+            background: rgba(0, 255, 255, 0.3);
+            transform: translateX(-50%);
+        }
+
+        .node-card::after {
+            content: '';
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            width: 8px;
+            height: 8px;
+            background: #000;
+            border: 2px solid var(--holo-cyan);
+            border-radius: 50%;
+            transform: translateX(-50%);
+        }
+
+        /* 黑板区域 - 左中右三区域布局 */
+        .blackboard-box {
+            flex: 1;
+            background: #232822;
+            border: 12px solid #5a4632;
+            box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.8), 0 5px 20px rgba(0, 0, 0, 0.5);
+            border-radius: 6px;
+            position: relative;
+            padding: 20px;
+            display: flex;
+            overflow: hidden;
+            gap: 15px;
+        }
+
+        .chalk-texture {
+            font-family: 'KaiTi', '楷体', cursive;
+            color: var(--chalk-white);
+            font-weight: normal;
+            /* 移除text-shadow避免重影 */
+            letter-spacing: 1px;
+            line-height: 1.3;
+            word-break: break-all;
+        }
+
+        /* 主板书区域 - 包含左区和中区，禁止滚动 */
+        .board-main {
+            flex: 4;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .board-title {
+            font-size: 1.6rem;
+            text-align: center;
+            margin-bottom: 12px;
+            font-weight: bold;
+            flex-shrink: 0;
+            padding-bottom: 8px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* 双列内容区 - 禁止滚动 */
+        .board-columns {
+            flex: 1;
+            display: flex;
+            gap: 15px;
+            overflow: hidden;
+        }
+
+        .board-column-left,
+        .board-column-center,
+        .board-column-right {
+            flex: 1;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .board-column-left {
+            border-right: 1px dashed rgba(255, 255, 255, 0.15);
+            padding-right: 12px;
+        }
+
+        .board-column-center {
+            border-right: 1px dashed rgba(255, 255, 255, 0.15);
+            padding-right: 12px;
+            padding-left: 12px;
+        }
+
+        .board-column-right {
+            padding-left: 12px;
+        }
+
+        .board-content {
+            font-size: 1rem;
+        }
+
+        .board-content div {
+            margin-bottom: 3px;
+        }
+
+        /* SVG图形区域 - 独立右侧展示 */
+        .board-diagram {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 4px;
+            padding: 10px;
+        }
+
+        .board-diagram svg {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+        }
+
+        /* SVG内文字样式 - 确保清晰不重影 */
+        .board-diagram svg text {
+            fill: #fff;
+            stroke: none;
+            font-family: 'Microsoft YaHei', sans-serif;
+            font-weight: normal;
+        }
+
+        /* 强调和注解样式 */
+        .chalk-emphasis {
+            color: #ffeb3b;
+            font-weight: bold;
+        }
+
+        .chalk-note {
+            color: #90caf9;
+            font-size: 0.9em;
+        }
+
+        .chalk-important {
+            color: #ff8a80;
+            text-decoration: underline;
+        }
+
+        .chalk-box {
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            padding: 5px 8px;
+            margin: 5px 0;
+            border-radius: 3px;
+        }
+
+        /* 副板书区域分隔线 */
+        .board-main::after {
+            content: '';
+            position: absolute;
+            right: -8px;
+            top: 5%;
+            height: 90%;
+            border-right: 2px dashed rgba(255, 255, 255, 0.2);
+        }
+
+        .board-side {
+            flex: 1.2;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            padding-left: 10px;
+        }
+
+        .board-side-title {
+            font-size: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+            padding-bottom: 5px;
+            margin-bottom: 8px;
+            color: #ffcccc;
+        }
+
+        .board-tips {
+            font-size: 0.95rem;
+            color: #ffcccc;
+            flex: 1;
+        }
+
+        .board-tips div {
+            margin-bottom: 5px;
+        }
+
+        /* 加载动画 */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .loading-text {
+            color: var(--holo-cyan);
+            margin-top: 20px;
+            font-size: 1.5rem;
+            letter-spacing: 2px;
+            font-weight: bold;
+        }
+
+        /* 图片上传区域样式 */
+        .upload-zone {
+            border: 2px dashed #456;
+            border-radius: 6px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .upload-zone:hover {
+            border-color: var(--holo-cyan);
+            background: rgba(0, 255, 255, 0.05);
+        }
+
+        .upload-zone.has-image {
+            border-color: var(--holo-gold);
+            border-style: solid;
+        }
+
+        .upload-icon {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+
+        .upload-text {
+            font-size: 0.8rem;
+            color: #789;
+            line-height: 1.4;
+        }
+
+        .upload-preview {
+            max-width: 100%;
+            max-height: 100px;
+            border-radius: 4px;
+            margin-top: 8px;
+        }
+
+        .upload-clear {
+            display: inline-block;
+            margin-top: 8px;
+            font-size: 0.75rem;
+            color: #f66;
+            cursor: pointer;
+        }
+
+        .upload-clear:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="console-panel">
+        <div class="brand-title">
+            <span>🧬</span> 智能教案架构师
+        </div>
+        <div class="brand-subtitle">Smart Lesson Architect V3.0</div>
+
+        <div class="input-group" style="margin-top: 20px;">
+            <label>适用年级</label>
+            <select id="grade">
+                <optgroup label="小学">
+                    <option value="小学一年级">小学一年级</option>
+                    <option value="小学二年级">小学二年级</option>
+                    <option value="小学三年级">小学三年级</option>
+                    <option value="小学四年级">小学四年级</option>
+                    <option value="小学五年级">小学五年级</option>
+                    <option value="小学六年级">小学六年级</option>
+                </optgroup>
+                <optgroup label="初中">
+                    <option value="初中一年级">初中一年级</option>
+                    <option value="初中二年级">初中二年级</option>
+                    <option value="初中三年级">初中三年级</option>
+                </optgroup>
+                <optgroup label="高中">
+                    <option value="高中一年级" selected>高中一年级</option>
+                    <option value="高中二年级">高中二年级</option>
+                    <option value="高中三年级">高中三年级</option>
+                </optgroup>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label>教学科目</label>
+            <select id="subject">
+                <optgroup label="小学科目">
+                    <option value="语文">语文 (Chinese)</option>
+                    <option value="数学" selected>数学 (Math)</option>
+                    <option value="英语">英语 (English)</option>
+                    <option value="道德与法治">道德与法治 (Ethics)</option>
+                    <option value="科学">科学 (Science)</option>
+                    <option value="音乐">音乐 (Music)</option>
+                    <option value="美术">美术 (Art)</option>
+                    <option value="体育">体育 (PE)</option>
+                </optgroup>
+                <optgroup label="初中科目">
+                    <option value="语文">语文 (Chinese)</option>
+                    <option value="数学">数学 (Math)</option>
+                    <option value="英语">英语 (English)</option>
+                    <option value="道德与法治">道德与法治 (Ethics)</option>
+                    <option value="历史">历史 (History)</option>
+                    <option value="地理">地理 (Geography)</option>
+                    <option value="生物">生物 (Biology)</option>
+                    <option value="物理">物理 (Physics)</option>
+                    <option value="化学">化学 (Chemistry)</option>
+                    <option value="音乐">音乐 (Music)</option>
+                    <option value="美术">美术 (Art)</option>
+                    <option value="体育">体育 (PE)</option>
+                    <option value="信息技术">信息技术 (IT)</option>
+                </optgroup>
+                <optgroup label="高中科目">
+                    <option value="语文">语文 (Chinese)</option>
+                    <option value="数学">数学 (Math)</option>
+                    <option value="英语">英语 (English)</option>
+                    <option value="思想政治">思想政治 (Politics)</option>
+                    <option value="历史">历史 (History)</option>
+                    <option value="地理">地理 (Geography)</option>
+                    <option value="物理">物理 (Physics)</option>
+                    <option value="化学">化学 (Chemistry)</option>
+                    <option value="生物">生物 (Biology)</option>
+                    <option value="信息技术">信息技术 (IT)</option>
+                    <option value="通用技术">通用技术 (Technology)</option>
+                    <option value="音乐">音乐 (Music)</option>
+                    <option value="美术">美术 (Art)</option>
+                    <option value="体育">体育 (PE)</option>
+                </optgroup>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label>上传课文内容图片</label>
+            <div class="upload-zone" id="uploadZone">
+                <div class="upload-icon">📷</div>
+                <div class="upload-text">点击拍照或上传课文内容图片</div>
+            </div>
+            <input type="file" id="textbookImage" accept="image/*" style="display:none;">
+        </div>
+
+        <div class="input-group">
+            <label>教案要求补充（选填）</label>
+            <textarea id="goal" rows="3" placeholder="有特别要求可在此备注，AI会结合您的要求生成教案"></textarea>
+            <div class="goal-hint">💡 第一次生成可以不用填写，生成结果不满意再按照自己的需求填写此处的要求补充，大白话输入即可</div>
+            <div class="quick-prompts">
+                <span class="quick-prompt-label">快捷指令：</span>
+                <span class="quick-prompt"
+                    onclick="document.getElementById('goal').value = this.textContent">再结构化一些</span>
+                <span class="quick-prompt"
+                    onclick="document.getElementById('goal').value = this.textContent">再突出重点一些</span>
+                <span class="quick-prompt"
+                    onclick="document.getElementById('goal').value = this.textContent">内容少一些精简</span>
+                <span class="quick-prompt"
+                    onclick="document.getElementById('goal').value = this.textContent">内容更丰富详细</span>
+                <span class="quick-prompt"
+                    onclick="document.getElementById('goal').value = this.textContent">增加更多图形展示</span>
+                <span class="quick-prompt"
+                    onclick="document.getElementById('goal').value = this.textContent">多设计互动环节</span>
+                <span class="quick-prompt"
+                    onclick="document.getElementById('goal').value = this.textContent">增加学生讨论</span>
+                <span class="quick-prompt"
+                    onclick="document.getElementById('goal').value = this.textContent">多设计练习题</span>
+                <span class="quick-prompt"
+                    onclick="document.getElementById('goal').value = this.textContent">板书更简洁</span>
+            </div>
+        </div>
+
+        <button class="btn-core" id="generateBtn">
+            立即构建教案
+        </button>
+    </div>
+
+    <div class="workspace-area">
+        <!-- 上部：可视化教学流 -->
+        <div class="timeline-box">
+            <div class="box-header">
+                <span style="font-size: 1.1rem; color: var(--holo-cyan); font-weight: bold;">教学流视图 (45分钟)</span>
+            </div>
+            <div class="timeline-scroll" id="timelineTrack">
+                <div style="color: #567; margin: auto;">← 教学环节将在此处生成 →</div>
+            </div>
+        </div>
+
+        <!-- 下部：全息板书 -->
+        <div class="blackboard-box chalk-texture">
+
+            <div class="board-main" id="mainBoard">
+                <div class="board-title">此处显示板书课题</div>
+                <div class="board-columns">
+                    <div class="board-column-left board-content" id="boardLeft">
+                        (左区板书)<br>
+                        1. 重点知识点
+                    </div>
+                    <div class="board-column-center board-content" id="boardCenter">
+                        (中区板书)<br>
+                        2. 详细解析内容
+                    </div>
+                    <div class="board-column-right" id="boardRightArea">
+                        <div
+                            style="font-size: 0.9rem; color: rgba(255,255,255,0.4); text-align: center; margin-bottom: 10px;">
+                            可视化图形区</div>
+                        <div class="board-diagram" id="boardDiagram">
+                            <!-- SVG 图形将渲染在此处 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="board-side" id="sideBoard">
+                <div class="board-side-title">📌 副板书区</div>
+                <div class="board-tips" id="boardTips">
+                    【重点】<br>
+                    【难点】<br>
+                    【易错】<br>
+                    【方法】<br>
+                    【作业】
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 加载遮罩 -->
+    <div class="loading-overlay" id="loading">
+        <div class="loading-text">正在制作教案，请稍等...</div>
+        <div style="color:#789; font-size:1rem; margin-top:10px;">AI正在构建教学逻辑</div>
+    </div>
+
+    <script>
+        const API_CONFIG = {
+            baseURL: 'https://api.linapi.net/v1/chat/completions',
+            apiKey: 'sk-qngxLx5zkb9ZQx2FVklKOjc8bDqp7umDLs0s5dFzIma4VXDc',
+            model: 'gemini-3-pro-preview'
+        };
+
+        // 演示数据
+        const DEMO_DATA = {
+            topic: "牛顿第二定律",
+            timeline: [
+                { time: "5分钟", title: "情景导入", content: "播放火箭升空视频，提问推力与加速度关系", script: "同学们，为什么火箭需要巨大的推力才能摆脱地心引力？这背后隐藏着怎样的力学奥秘？" },
+                { time: "15分钟", title: "探究实验", content: "控制变量法探究 a 与 F、m 的关系", script: "保持小车质量不变，改变拉力，观察加速度如何变化。请大家注意看打点计时器的点迹间距。" },
+                { time: "15分钟", title: "理论推导", content: "归纳得出 F=kma，并定义 1N 的含义", script: "为了简化公式，物理学家规定：使 1kg 物体产生 1m/s² 加速度的力，称为 1 牛顿。" },
+                { time: "5分钟", title: "例题讲解", content: "利用 F=ma 解决实际运动学问题", script: "注意：公式中的 F 指的是物体所受的合外力，一定要先进行受力分析。" },
+                { time: "5分钟", title: "课堂总结", content: "回顾实验步骤，强调瞬时性和矢量性", script: "牛顿第二定律不仅是力的桥梁，更是动力学的核心。它告诉我们，力是改变物体运动状态的原因。" }
+            ],
+            blackboard: {
+                title: "§3.2 牛顿第二定律",
+                main: [
+                    "一、 实验探究：控制变量法",
+                    "   1. m 一定，a ∝ F",
+                    "   2. F 一定，a ∝ 1/m",
+                    "   结论：a ∝ F/m",
+                    "",
+                    "二、 牛顿第二定律",
+                    "   1. 内容：物体加速度的大小跟作用力成正比，",
+                    "      跟质量成反比，方向与合外力方向相同。",
+                    "   2. 公式：F合 = kma (当单位统一时 k=1)",
+                    "      F合 = ma",
+                    "   3. 单位：1N = 1kg·m/s²"
+                ],
+                side: [
+                    "★ 理解要点",
+                    "1. 瞬时性 (对应性)",
+                    "2. 矢量性 (同向性)",
+                    "3. 同体性",
+                    "4. 独立性",
+                    "",
+                    "★ 课后作业",
+                    "P78 练习3, 4",
+                    "思考：失重状态下F=ma适用吗？"
+                ]
+            }
+        };
+
+        const generateBtn = document.getElementById('generateBtn');
+        const demoBtn = document.getElementById('demoBtn');
+        const loading = document.getElementById('loading');
+
+        // 图片上传相关
+        let uploadedImageBase64 = null;
+        const uploadZone = document.getElementById('uploadZone');
+        const textbookImageInput = document.getElementById('textbookImage');
+
+        uploadZone.addEventListener('click', () => textbookImageInput.click());
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.style.borderColor = 'var(--holo-cyan)';
+        });
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.style.borderColor = uploadedImageBase64 ? 'var(--holo-gold)' : '#456';
+        });
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) {
+                handleImageUpload(file);
+            }
+        });
+
+        textbookImageInput.addEventListener('change', (e) => {
+            if (e.target.files[0]) {
+                handleImageUpload(e.target.files[0]);
+            }
+        });
+
+        function handleImageUpload(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                uploadedImageBase64 = e.target.result;
+                uploadZone.classList.add('has-image');
+                uploadZone.innerHTML = `
+                    <img src="${uploadedImageBase64}" class="upload-preview" alt="教材预览">
+                    <div class="upload-clear" onclick="clearUploadedImage(event)">✕ 移除图片</div>
+                `;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearUploadedImage(e) {
+            e.stopPropagation();
+            uploadedImageBase64 = null;
+            textbookImageInput.value = '';
+            uploadZone.classList.remove('has-image');
+            uploadZone.innerHTML = `
+                <div class="upload-icon">📷</div>
+                <div class="upload-text">点击拍照或上传课文内容图片</div>
+            `;
+        }
+
+        async function generateLesson(isDemo) {
+            loading.style.display = 'flex';
+
+            const grade = document.getElementById('grade').value;
+            const subject = document.getElementById('subject').value;
+            const goal = document.getElementById('goal').value; // 教案要求补充
+
+            // 非演示模式必须上传图片
+            if (!isDemo && !uploadedImageBase64) {
+                alert("请先上传课文内容图片");
+                loading.style.display = 'none';
+                return;
+            }
+
+            let data = DEMO_DATA;
+
+            if (!isDemo) {
+                try {
+                    // 构建专业教案提示词 - 特级教师视角
+                    let basePrompt = `你是一位拥有30年教学经验的${grade}${subject}特级教师、省级教学名师。请仔细分析用户上传的课文/教材图片，基于图片内容设计一堂45分钟的【高质量专业教案】。
+
+【教案设计核心原则】
+1. 不是照抄课文，而是教学设计：思考如何把课文内容转化为有效的教学活动
+2. 以学生为中心：考虑学生的认知规律、学习难点、容易犯的错误
+3. 教学策略丰富：运用启发式教学、问题导向、小组合作、情境创设等方法
+4. 重难点突出：明确教学重点和难点，设计针对性的突破策略
+5. 师生互动充分：设计有效的提问、讨论、练习等互动环节`;
+
+                    // 如果用户有额外要求，先保存，稍后添加到提示词末尾
+                    const userExtraRequirement = (goal && goal.trim()) ? goal.trim() : '';
+
+                    basePrompt += `
+
+【教学流程要求】
+设计5-6个教学环节，每个环节包含：
+- 具体的教学活动（不是笼统描述，要具体到做什么、怎么组织）
+- 设计意图说明（为什么这样设计）
+- 教师关键话术（启发性提问、引导语、过渡语，要有教学智慧）
+
+【板书设计要求】（黑板分为：主左区、主中区、专门图形区、右侧副板书区）
+
+★ 主板书（左区+中区）设计原则：
+- 内容必须丰富详实，像特级教师的板书一样有层次、有重点、有逻辑
+- 使用简洁标注符号丰富板书表现力：
+  * ★ 重点内容/核心公式
+  * ☆ 次要重点
+  * → 推导步骤/因果关系
+  * ⇒ 得出结论
+  * △ 注意事项
+  * ✓ 正确做法
+  * ✗ 错误示范
+  * **双星号** 强调关键词
+  * 数字序号① ② ③表示步骤
+
+★ 图形出现策略（必须严格执行）：
+以下情况必须在diagram字段提供SVG图形：
+1. 【几何类】涉及几何图形、立体图形、平面图形的课程 → 必须画图
+2. 【数学函数】涉及函数图像、坐标系、数轴的课程 → 必须画图
+3. 【物理化学】涉及电路图、分子结构、力学示意图 → 必须画图
+4. 【生物地理】涉及细胞结构、地图、地形等 → 必须画图
+5. 【流程思维】涉及解题步骤、思维导图、知识结构 → 必须画图
+6. 【对比分类】需要表格对比的内容 → 必须提供表格
+
+★★★ 绝对禁止的内容：★★★
+- 禁止输出"详见右侧图形"、"见图"、"如图所示"等指示性文字
+- 禁止输出"[图形区域]"、"（此处画图）"等占位符
+- 图形直接放在diagram字段中渲染，系统会自动将其放在专门的图形区展示
+
+★ SVG图形要求：
+- 使用viewBox确保正确缩放，如: viewBox="0 0 200 120"
+- 线条：白色(stroke:#fff)，线宽1-2（不要太粗）
+- 文字：白色填充(fill:#fff)，无描边(stroke:none)，字号10-14
+- 文字样式示例: <text x="50" y="30" fill="#fff" stroke="none" font-size="12">标注</text>
+- 图形要简洁清晰，线条细一些，像粉笔手绘的简图
+
+★ 副板书（右区）设计原则：
+- 用【重点】【难点】【易错】【方法】【口诀】【作业】等标签分类
+- 记录学生可能的疑问和解答
+- 补充拓展内容
+
+【输出JSON格式】
+{
+  "timeline": [
+    {
+      "time": "X分钟",
+      "title": "环节名称",
+      "content": "详细教学活动描述（具体做什么、怎么做、设计意图，100-150字）",
+      "script": "教师话术（启发性提问、引导语、点评语，80-120字）"
+    }
+  ],
+  "blackboard": {
+    "title": "板书主标题",
+    "main": [
+      "一、核心概念",
+      "  **关键术语** 的定义",
+      "  → 理解要点1",
+      "  → 理解要点2",
+      "",
+      "二、知识结构",
+      "  ★ 核心公式/定理",
+      "  → 推导过程:",
+      "    步骤① ⇒ 步骤② ⇒ 结论",
+      "",
+      "三、应用方法",
+      "  ✓ 正确做法: xxx",
+      "  ✗ 错误做法: xxx",
+      "  △ 注意: 易混淆点",
+      "",
+      "四、例题分析",
+      "  题目要点 → 解题思路",
+      "  步骤① → 步骤② → 步骤③",
+      "  ☆ 方法归纳",
+      "",
+      "五、总结提升",
+      "  ★ 本节核心: xxx",
+      "  ★ 解题口诀: xxx",
+      "  → 知识迁移方向"
+    ],
+    "side": [
+      "【重点】★核心知识点",
+      "【难点】学生常见困惑",
+      "【易错】△典型错误",
+      "【口诀】记忆技巧",
+      "【方法】解题步骤",
+      "【拓展】延伸思考",
+      "【作业】P.xx 第x题"
+    ],
+    "diagram": "<svg viewBox='0 0 200 120' style='stroke:#fff;fill:none;stroke-width:2'><line x1='10' y1='60' x2='190' y2='60'/><text x='100' y='80' fill='#fff' font-size='12' text-anchor='middle'>示例图形</text></svg>"
+  }
+}
+
+【重要提醒】
+1. content详细具体(100-150字)，体现教学智慧
+2. script像真实课堂话术(80-120字)，启发引导
+3. main数组默认22-28行（如用户有特殊要求则按用户要求调整）
+4. ★★★ 绝对禁止输出"详见图形"、"见图"、"如图"等提示性文字！★★★
+5. 将所有关键图形、示意图均通过diagram字段输出，不要出现在main文字中
+6. SVG必须使用viewBox属性确保正确显示，如viewBox="0 0 200 120"
+7. side数组默认6-8行（如用户有特殊要求则按用户要求调整）
+8. 绝对禁止照抄课文，必须是教学设计语言`;
+
+                    // ★★★ 关键修改：将用户要求放在提示词最末尾，确保最高优先级 ★★★
+                    if (userExtraRequirement) {
+                        basePrompt += `
+
+════════════════════════════════════════════════════════════════
+★★★★★【用户特别要求 - 最高优先级！必须严格遵守！】★★★★★
+════════════════════════════════════════════════════════════════
+
+用户明确要求：「${userExtraRequirement}」
+
+【强制执行规则】
+1. 用户的这一要求优先级高于上面所有默认规则
+2. 必须同时作用于【timeline教学流程】和【blackboard板书设计】
+3. 如果用户要求与默认规则冲突，必须按照用户要求执行
+4. 生成的每一部分内容都必须体现用户的这一要求
+
+请立即按照用户要求调整你的输出！
+════════════════════════════════════════════════════════════════`;
+                    }
+
+
+                    // 构建多模态消息：包含文本和图片
+                    const messageContent = [
+                        { type: 'text', text: basePrompt },
+                        { type: 'image_url', image_url: { url: uploadedImageBase64 } }
+                    ];
+
+                    const response = await fetch(API_CONFIG.baseURL, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${API_CONFIG.apiKey}`
+                        },
+                        body: JSON.stringify({
+                            model: API_CONFIG.model,
+                            messages: [{ role: 'user', content: messageContent }]
+                        })
+                    });
+
+                    const resJson = await response.json();
+                    const content = resJson.choices[0].message.content;
+                    // Extract JSON
+                    const jsonMatch = content.match(/\{[\s\S]*\}/);
+                    if (jsonMatch) {
+                        data = JSON.parse(jsonMatch[0]);
+                    }
+                } catch (e) {
+                    console.error(e);
+                    alert("AI生成失败，请检查网络或重试。已加载演示数据。");
+                }
+            } else {
+                await new Promise(r => setTimeout(r, 1000));
+            }
+
+            renderSystem(data);
+            loading.style.display = 'none';
+        }
+
+        function renderSystem(data) {
+            // Render Timeline
+            const track = document.getElementById('timelineTrack');
+            track.innerHTML = '';
+
+            data.timeline.forEach((node, index) => {
+                const el = document.createElement('div');
+                el.className = 'node-card';
+                el.style.opacity = '0'; // Init for animation
+                el.innerHTML = `
+                    <div style="font-family:'Noto Sans SC'; font-weight:bold; color:var(--holo-cyan); font-size:1rem; margin-bottom:5px;">${node.time}</div>
+                    <div style="font-weight:bold; font-size:1.1rem; color:#fff; margin-bottom:8px;">${node.title}</div>
+                    <div style="font-size:0.9rem; color:#bcd; margin-bottom:10px; line-height:1.4;">${node.content}</div>
+                    <div style="font-size:0.85rem; color:#89a; border-left:2px solid var(--holo-gold); padding-left:8px; font-style:italic;">
+                        "${node.script}"
+                    </div>
+                `;
+
+                track.appendChild(el);
+
+                // Animation
+                setTimeout(() => {
+                    el.style.transition = 'all 0.5s ease';
+                    el.style.opacity = '1';
+                    el.style.transform = 'translateY(0)';
+                }, index * 150);
+            });
+
+            // Render Blackboard with dual-column layout
+            const main = document.getElementById('mainBoard');
+            const side = document.getElementById('sideBoard');
+
+            // 处理主板书内容 - 分配到左区和中区
+            const mainItems = data.blackboard.main || [];
+            const midPoint = Math.ceil(mainItems.length / 2);
+            const leftItems = mainItems.slice(0, midPoint);
+            const centerItems = mainItems.slice(midPoint);
+
+            // 处理SVG图形（如果有）
+            const svgDiagram = data.blackboard.diagram || '';
+
+            main.innerHTML = `
+                <div class="board-title">${data.blackboard.title}</div>
+                <div class="board-columns">
+                    <div class="board-column-left board-content" id="boardLeft">
+                        ${leftItems.map(line => `<div>${formatChalkLine(line)}</div>`).join('')}
+                    </div>
+                    <div class="board-column-center board-content" id="boardCenter">
+                        ${centerItems.map(line => `<div>${formatChalkLine(line)}</div>`).join('')}
+                    </div>
+                    <div class="board-column-right" id="boardRightArea">
+                        <div style="font-size: 0.9rem; color: rgba(255,255,255,0.4); text-align: center; margin-bottom: 10px;">可视化图形区</div>
+                        <div class="board-diagram" id="boardDiagram">
+                            ${svgDiagram}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // 渲染副板书
+            side.innerHTML = `
+                <div class="board-side-title">📌 副板书区</div>
+                <div class="board-tips">
+                    ${(data.blackboard.side || []).map(line => `<div>${formatChalkLine(line)}</div>`).join('')}
+                </div>
+            `;
+        }
+
+        // 格式化粉笔文字，支持强调和注解
+        function formatChalkLine(line) {
+            if (!line) return '';
+            // 处理强调标记 **text** -> 黄色强调
+            line = line.replace(/\*\*(.+?)\*\*/g, '<span class="chalk-emphasis">$1</span>');
+            // 处理重点标记 ★ 或 ☆
+            line = line.replace(/[★☆]/g, '<span class="chalk-emphasis">$&</span>');
+            // 处理注解标记 (注:...) -> 蓝色
+            line = line.replace(/（注[:：](.+?)）/g, '<span class="chalk-note">($1)</span>');
+            // 处理重要标记 【xxx】 -> 红色
+            line = line.replace(/【(.+?)】/g, '<span class="chalk-important">【$1】</span>');
+            return line;
+        }
+
+        generateBtn.addEventListener('click', () => generateLesson(false));
+
+    </script>
+</body>
+
+</html>

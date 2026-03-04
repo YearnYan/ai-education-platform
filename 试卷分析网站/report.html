@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>试卷分析报告</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f3f6ff;
+      --paper: #ffffff;
+      --text: #1c2850;
+      --muted: #66739f;
+      --line: #dce4ff;
+      --brand: #4f6bff;
+      --brand-2: #3dc8ff;
+      --good: #18b27c;
+      --warn: #eea230;
+      --bad: #e55c71;
+      --radius-lg: 18px;
+      --radius: 12px;
+      --shadow: 0 14px 34px rgba(56, 77, 174, 0.1);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans SC", sans-serif;
+      background:
+        radial-gradient(760px 320px at 5% -12%, rgba(79, 107, 255, 0.18), transparent 66%),
+        radial-gradient(740px 320px at 95% -16%, rgba(61, 200, 255, 0.2), transparent 70%),
+        var(--bg);
+      color: var(--text);
+    }
+
+    .page {
+      width: min(1300px, 95vw);
+      margin: 0 auto;
+      padding: 22px 0 34px;
+    }
+
+    .hero {
+      border-radius: var(--radius-lg);
+      background: linear-gradient(125deg, #1d2f84, #2b55b6);
+      color: #f6f8ff;
+      box-shadow: var(--shadow);
+      padding: 22px;
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -80px;
+      top: -80px;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(125, 237, 255, 0.5), transparent 70%);
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .title {
+      margin: 0;
+      font-family: "Noto Serif SC", serif;
+      font-size: clamp(1.4rem, 2.4vw, 2rem);
+      line-height: 1.35;
+    }
+
+    .subtitle {
+      margin: 10px 0 0;
+      color: #d8e1ff;
+      line-height: 1.6;
+      max-width: 760px;
+      font-size: 0.93rem;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: 0.2s ease;
+    }
+
+    .btn.light {
+      color: #f4f8ff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .btn.dark {
+      color: #173a7e;
+      border: 1px solid rgba(61, 200, 255, 0.5);
+      background: #dff6ff;
+    }
+
+    .meta {
+      position: relative;
+      z-index: 1;
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .meta-item {
+      border: 1px solid rgba(224, 233, 255, 0.34);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      color: #e7ecff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 330px minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    .stack { display: grid; gap: 12px; }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--paper);
+      box-shadow: 0 8px 24px rgba(56, 77, 174, 0.08);
+      overflow: hidden;
+    }
+
+    .card-head {
+      padding: 11px 13px;
+      border-bottom: 1px solid var(--line);
+      background: #f8faff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 0.92rem;
+      color: #263670;
+    }
+
+    .card-body { padding: 13px; }
+
+    .score-wrap {
+      display: grid;
+      justify-items: center;
+      gap: 10px;
+      padding: 4px 0 2px;
+    }
+
+    .score-ring {
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      position: relative;
+      background: conic-gradient(var(--brand) 0deg, var(--brand-2) 0deg, #e8eeff 0deg);
+    }
+
+    .score-ring::before {
+      content: "";
+      position: absolute;
+      width: 128px;
+      height: 128px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: inset 0 0 0 1px #ebf0ff;
+    }
+
+    .score-center {
+      position: relative;
+      text-align: center;
+    }
+
+    .score-value {
+      font-size: 2rem;
+      font-weight: 900;
+      line-height: 1;
+      color: #223376;
+    }
+
+    .score-label {
+      margin-top: 5px;
+      font-size: 0.77rem;
+      color: var(--muted);
+    }
+
+    .pill {
+      border: 1px solid;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 0.73rem;
+      font-weight: 700;
+    }
+
+    .pill.good { color: #0e7e59; border-color: rgba(24, 178, 124, 0.45); background: rgba(24, 178, 124, 0.1); }
+    .pill.warn { color: #936200; border-color: rgba(238, 162, 48, 0.45); background: rgba(238, 162, 48, 0.1); }
+    .pill.bad { color: #a7253a; border-color: rgba(229, 92, 113, 0.45); background: rgba(229, 92, 113, 0.1); }
+
+    .overview { display: grid; gap: 8px; }
+
+    .overview-item {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fbfcff;
+      padding: 9px;
+    }
+
+    .overview-item .k { color: var(--muted); font-size: 0.77rem; margin-bottom: 5px; }
+    .overview-item .v { color: #27356f; font-size: 0.9rem; line-height: 1.55; font-weight: 600; }
+
+    .risk-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 7px;
+    }
+
+    .risk-list li {
+      border: 1px solid rgba(229, 92, 113, 0.28);
+      border-radius: 10px;
+      background: rgba(229, 92, 113, 0.08);
+      padding: 8px 9px;
+      font-size: 0.81rem;
+      color: #6c3140;
+      line-height: 1.5;
+    }
+
+    .section-title {
+      margin: 0;
+      padding-left: 10px;
+      border-left: 4px solid var(--brand);
+      color: #263670;
+      font-size: 0.98rem;
+    }
+
+    .section-sub {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 0.84rem;
+      line-height: 1.6;
+    }
+
+    .dim-grid {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 10px;
+    }
+
+    .bar-list { display: grid; gap: 8px; }
+
+    .bar-item {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fbfcff;
+      padding: 9px;
+    }
+
+    .bar-top {
+      display: grid;
+      grid-template-columns: 102px minmax(0, 1fr) 40px;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .bar-name { font-size: 0.82rem; color: #32437f; font-weight: 700; }
+
+    .track {
+      height: 9px;
+      border-radius: 999px;
+      background: #e8eeff;
+      overflow: hidden;
+    }
+
+    .fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #4f6bff, #3dc8ff);
+    }
+
+    .num { text-align: right; font-size: 0.8rem; font-weight: 800; color: #233579; }
+
+    .bar-tip { margin: 6px 0 0; font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
+
+    .radar {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fcfdff;
+      padding: 8px;
+    }
+
+    .radar svg { width: 100%; height: auto; display: block; }
+
+    .grid-list { margin-top: 10px; display: grid; gap: 9px; }
+
+    .diag {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fbfcff;
+      padding: 10px;
+    }
+
+    .diag-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+
+    .diag h4 { margin: 0; font-size: 0.9rem; color: #24356f; }
+
+    .priority {
+      border: 1px solid;
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .priority.high { color: #a7253a; border-color: rgba(229, 92, 113, 0.42); background: rgba(229, 92, 113, 0.12); }
+    .priority.mid { color: #966100; border-color: rgba(238, 162, 48, 0.45); background: rgba(238, 162, 48, 0.12); }
+    .priority.low { color: #0e7e59; border-color: rgba(24, 178, 124, 0.42); background: rgba(24, 178, 124, 0.12); }
+
+    .diag p,
+    .note p,
+    .drill p {
+      margin: 5px 0;
+      font-size: 0.81rem;
+      line-height: 1.52;
+      color: #3a487b;
+    }
+
+    .diag strong,
+    .note strong,
+    .drill strong { color: #24356f; }
+
+    .notes { margin-top: 10px; display: grid; gap: 9px; }
+
+    .note {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fbfcff;
+      padding: 10px;
+    }
+
+    .note-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+
+    .qno { font-size: 0.87rem; font-weight: 800; color: #24356f; }
+
+    .gap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.73rem;
+      color: var(--muted);
+    }
+
+    .gap-track {
+      width: 70px;
+      height: 8px;
+      border-radius: 999px;
+      background: #e8eeff;
+      overflow: hidden;
+    }
+
+    .gap-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #eea230, #e55c71);
+    }
+
+    .plan-grid {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .plan-col {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fbfcff;
+      padding: 9px;
+    }
+
+    .plan-col h4 { margin: 0 0 7px; color: #24356f; font-size: 0.86rem; }
+
+    .plan-col ol {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 6px;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      color: #3a487b;
+    }
+
+    .drill-grid {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .drill {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fbfcff;
+      padding: 10px;
+    }
+
+    .drill-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+
+    .drill h4 { margin: 0; color: #24356f; font-size: 0.88rem; }
+
+    .tag {
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      border: 1px solid;
+    }
+
+    .tag.基础 { color: #0e7e59; border-color: rgba(24, 178, 124, 0.42); background: rgba(24, 178, 124, 0.12); }
+    .tag.进阶 { color: #966100; border-color: rgba(238, 162, 48, 0.42); background: rgba(238, 162, 48, 0.12); }
+    .tag.挑战 { color: #a7253a; border-color: rgba(229, 92, 113, 0.45); background: rgba(229, 92, 113, 0.12); }
+
+    .empty {
+      width: min(760px, 94vw);
+      margin: 16vh auto 0;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: #fff;
+      box-shadow: var(--shadow);
+      padding: 22px;
+      text-align: center;
+    }
+
+    .empty h1 { margin: 0; color: #24356f; font-size: 1.18rem; }
+    .empty p { margin: 10px auto 0; color: var(--muted); max-width: 520px; line-height: 1.65; font-size: 0.9rem; }
+
+    .empty a {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--brand);
+      color: #fff;
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    @media (max-width: 1080px) {
+      .layout { grid-template-columns: 1fr; }
+      .dim-grid { grid-template-columns: 1fr; }
+      .plan-grid { grid-template-columns: 1fr; }
+      .drill-grid { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      body { background: #fff; }
+      .actions { display: none; }
+      .page { width: 100%; padding: 0; }
+      .hero,
+      .card { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <main id="app"></main>
+
+  <script>
+    const app = document.getElementById("app");
+    const raw = sessionStorage.getItem("examReportPayload");
+
+    if (!raw) {
+      renderEmpty("暂无可展示的报告，请先上传试卷并完成分析。");
+    } else {
+      let payload = null;
+      try {
+        payload = JSON.parse(raw);
+      } catch {
+        renderEmpty("报告数据读取失败，请返回重新生成。", true);
+      }
+
+      if (payload && payload.report) {
+        renderReport(payload);
+      }
+    }
+
+    function renderReport(payload) {
+      const report = payload.report || {};
+      const profile = report.report_profile || {};
+      const overview = report.overview || {};
+      const dimensions = normalizeDimensions(report.dimension_scores);
+      const diagnosis = toArray(report.problem_diagnosis);
+      const commentary = toArray(report.answer_commentary);
+      const plan = report.improvement_plan || {};
+      const drills = toArray(report.practice_drills);
+      const risks = toArray(report.risk_alerts);
+
+      const overall = score(profile.overall_score, avg(dimensions));
+      const confidence = String(profile.confidence || "中");
+      const confidenceClass = confidence.includes("高") ? "good" : confidence.includes("低") ? "bad" : "warn";
+      const title = profile.title || "试卷学习诊断报告";
+      const subtitle = profile.subtitle || "围绕知识、方法、习惯、执行四层结构，给出可落地提升建议。";
+
+      app.innerHTML = `
+        <div class="page">
+          <section class="hero">
+            <div class="hero-top">
+              <div>
+                <h1 class="title">${e(title)}</h1>
+                <p class="subtitle">${e(subtitle)}</p>
+              </div>
+              <div class="actions">
+                <a class="btn light" href="upload.html">返回上传页</a>
+                <button id="printBtn" class="btn dark" type="button">打印报告</button>
+              </div>
+            </div>
+            <div class="meta">
+              <span class="meta-item">学科：${e(payload?.input?.subject || "未标注")}</span>
+              <span class="meta-item">目标分：${e(payload?.input?.target_score || "未标注")}</span>
+              <span class="meta-item">生成时间：${e(formatTime(payload.generated_at))}</span>
+              <span class="meta-item">可信度：${e(confidence)}</span>
+            </div>
+          </section>
+
+          <section class="layout">
+            <div class="stack">
+              <article class="card">
+                <header class="card-head">
+                  <h2 class="card-title">综合能力指数</h2>
+                  <span class="pill ${confidenceClass}">可信度：${e(confidence)}</span>
+                </header>
+                <div class="card-body score-wrap">
+                  <div class="score-ring" id="scoreRing">
+                    <div class="score-center">
+                      <div class="score-value">${overall}</div>
+                      <div class="score-label">综合评分</div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <article class="card">
+                <header class="card-head"><h2 class="card-title">学习总览</h2></header>
+                <div class="card-body overview">
+                  <div class="overview-item"><div class="k">当前水平</div><div class="v">${e(overview.current_level || "未给出")}</div></div>
+                  <div class="overview-item"><div class="k">预测分数区间</div><div class="v">${e(overview.estimated_score_range || "未给出")}</div></div>
+                  <div class="overview-item"><div class="k">核心问题摘要</div><div class="v">${e(overview.main_issue_summary || "未给出")}</div></div>
+                </div>
+              </article>
+
+              <article class="card">
+                <header class="card-head"><h2 class="card-title">关键风险提醒</h2></header>
+                <div class="card-body">${renderRisks(risks)}</div>
+              </article>
+            </div>
+
+            <div class="stack">
+              <article class="card">
+                <div class="card-body">
+                  <h3 class="section-title">多维能力画像</h3>
+                  <p class="section-sub">将分析结果转为可视化评分，快速识别优势项与瓶颈项。</p>
+                  <div class="dim-grid">
+                    <div class="bar-list" id="bars"></div>
+                    <div class="radar" id="radar"></div>
+                  </div>
+                </div>
+              </article>
+
+              <article class="card">
+                <div class="card-body">
+                  <h3 class="section-title">问题诊断矩阵</h3>
+                  <p class="section-sub">优先级越高，表示对当前提分的阻塞越明显，建议优先处理。</p>
+                  <div class="grid-list" id="diagList"></div>
+                </div>
+              </article>
+
+              <article class="card">
+                <div class="card-body">
+                  <h3 class="section-title">答案讲解与差距定位</h3>
+                  <p class="section-sub">逐题说明学生问题、正确思路与讲解点评，支持针对性纠错。</p>
+                  <div class="notes" id="noteList"></div>
+                </div>
+              </article>
+
+              <article class="card">
+                <div class="card-body">
+                  <h3 class="section-title">提分行动路线图</h3>
+                  <p class="section-sub">按今天 / 本周 / 考前三段执行，确保每条建议可以落地。</p>
+                  <div class="plan-grid">
+                    <div class="plan-col"><h4>今天立刻执行</h4>${renderPlan(plan.today_actions)}</div>
+                    <div class="plan-col"><h4>一周强化执行</h4>${renderPlan(plan.week_actions)}</div>
+                    <div class="plan-col"><h4>考前冲刺执行</h4>${renderPlan(plan.exam_actions)}</div>
+                  </div>
+                </div>
+              </article>
+
+              <article class="card">
+                <div class="card-body">
+                  <h3 class="section-title">巩固练习包</h3>
+                  <p class="section-sub">练习内容与薄弱点强绑定，含提示、答案与解析。</p>
+                  <div class="drill-grid" id="drillList"></div>
+                </div>
+              </article>
+            </div>
+          </section>
+        </div>
+      `;
+
+      document.getElementById("bars").innerHTML = renderBars(dimensions);
+      document.getElementById("radar").innerHTML = renderRadar(dimensions);
+      document.getElementById("diagList").innerHTML = renderDiagnosis(diagnosis);
+      document.getElementById("noteList").innerHTML = renderCommentary(commentary);
+      document.getElementById("drillList").innerHTML = renderDrills(drills);
+      document.getElementById("scoreRing").style.background =
+        `conic-gradient(var(--brand) 0deg, var(--brand-2) ${overall * 3.6}deg, #e8eeff ${overall * 3.6}deg)`;
+
+      document.getElementById("printBtn")?.addEventListener("click", () => window.print());
+    }
+
+    function renderBars(items) {
+      if (!items.length) {
+        return `<div class="bar-item"><p class="bar-tip">暂无维度评分数据。</p></div>`;
+      }
+
+      return items.map((item) => `
+        <div class="bar-item">
+          <div class="bar-top">
+            <div class="bar-name">${e(item.dimension)}</div>
+            <div class="track"><div class="fill" style="width:${item.score}%;"></div></div>
+            <div class="num">${item.score}</div>
+          </div>
+          <p class="bar-tip">${e(item.insight || "")}</p>
+        </div>
+      `).join("");
+    }
+
+    function renderRadar(items) {
+      const list = items.slice(0, 6);
+      const dims = list.length ? list : [{ dimension: "暂无", score: 0 }];
+      const size = 300;
+      const cx = 150;
+      const cy = 150;
+      const r = 104;
+      const n = dims.length;
+      const angle = (i) => (Math.PI * 2 * i) / n - Math.PI / 2;
+
+      const grids = [20,40,60,80,100].map((lv) => {
+        const rr = (lv / 100) * r;
+        const p = dims.map((_, i) => {
+          const a = angle(i);
+          return `${(cx + Math.cos(a) * rr).toFixed(1)},${(cy + Math.sin(a) * rr).toFixed(1)}`;
+        }).join(" ");
+        return `<polygon points="${p}" fill="none" stroke="#e1e9ff" stroke-width="1"></polygon>`;
+      }).join("");
+
+      const lines = dims.map((_, i) => {
+        const a = angle(i);
+        const x = (cx + Math.cos(a) * r).toFixed(1);
+        const y = (cy + Math.sin(a) * r).toFixed(1);
+        return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#e1e9ff" stroke-width="1"></line>`;
+      }).join("");
+
+      const points = dims.map((item, i) => {
+        const a = angle(i);
+        const rr = (score(item.score, 0) / 100) * r;
+        return `${(cx + Math.cos(a) * rr).toFixed(1)},${(cy + Math.sin(a) * rr).toFixed(1)}`;
+      }).join(" ");
+
+      const labels = dims.map((item, i) => {
+        const a = angle(i);
+        const rr = r + 16;
+        const x = (cx + Math.cos(a) * rr).toFixed(1);
+        const y = (cy + Math.sin(a) * rr).toFixed(1);
+        return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" font-size="11" fill="#485995">${e(item.dimension)}</text>`;
+      }).join("");
+
+      return `
+        <svg viewBox="0 0 ${size} ${size}" role="img" aria-label="能力雷达图">
+          ${grids}
+          ${lines}
+          <polygon points="${points}" fill="rgba(79,107,255,0.2)" stroke="#4f6bff" stroke-width="2"></polygon>
+          ${labels}
+        </svg>
+      `;
+    }
+
+    function renderDiagnosis(items) {
+      if (!items.length) {
+        return `<div class="diag"><p>暂无诊断数据。</p></div>`;
+      }
+
+      return items.map((item) => {
+        const p = clamp(Number(item.priority) || 3, 1, 5);
+        const level = p <= 2 ? "high" : p === 3 ? "mid" : "low";
+        return `
+          <div class="diag">
+            <div class="diag-top">
+              <h4>${e(item.topic || "问题主题")}</h4>
+              <span class="priority ${level}">优先级 P${p}</span>
+            </div>
+            <p><strong>卷面表现：</strong>${e(item.symptom || "-")}</p>
+            <p><strong>根因分析：</strong>${e(item.root_cause || "-")}</p>
+            <p><strong>提升建议：</strong>${e(item.improvement || "-")}</p>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderCommentary(items) {
+      if (!items.length) {
+        return `<div class="note"><p>暂无题目讲解数据。</p></div>`;
+      }
+
+      return items.map((item) => {
+        const gap = clamp(Number(item.mastery_gap) || 3, 1, 5);
+        return `
+          <div class="note">
+            <div class="note-top">
+              <span class="qno">题号：${e(item.question_no || "未标注")}</span>
+              <span class="gap">薄弱指数 ${gap}/5 <span class="gap-track"><span class="gap-fill" style="width:${(gap/5)*100}%"></span></span></span>
+            </div>
+            <p><strong>学生问题：</strong>${e(item.student_mistake || "-")}</p>
+            <p><strong>正确思路：</strong>${e(item.correct_thought || "-")}</p>
+            <p><strong>讲解点评：</strong>${e(item.teacher_comment || "-")}</p>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderPlan(items) {
+      const list = toArray(items);
+      if (!list.length) return "<ol><li>暂无行动项</li></ol>";
+      return `<ol>${list.map((item) => `<li>${e(String(item))}</li>`).join("")}</ol>`;
+    }
+
+    function renderDrills(items) {
+      if (!items.length) {
+        return `<div class="drill"><p>暂无练习数据。</p></div>`;
+      }
+
+      return items.map((item, idx) => {
+        const level = difficulty(item.difficulty);
+        return `
+          <div class="drill">
+            <div class="drill-top">
+              <h4>${idx + 1}. ${e(item.title || "巩固练习")}</h4>
+              <span class="tag ${level}">${level}</span>
+            </div>
+            <p><strong>题目：</strong>${e(item.question || "-")}</p>
+            <p><strong>提示：</strong>${e(item.hint || "-")}</p>
+            <p><strong>答案：</strong>${e(item.answer || "-")}</p>
+            <p><strong>解析：</strong>${e(item.analysis || "-")}</p>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderRisks(items) {
+      if (!items.length) {
+        return `<ul class="risk-list"><li>暂无高风险项，建议按行动路线图持续执行。</li></ul>`;
+      }
+      return `<ul class="risk-list">${items.map((i) => `<li>${e(String(i))}</li>`).join("")}</ul>`;
+    }
+
+    function normalizeDimensions(items) {
+      const arr = toArray(items).map((item) => ({
+        dimension: item?.dimension || "未命名维度",
+        score: score(item?.score, 0),
+        insight: item?.insight || "",
+      }));
+
+      if (arr.length) return arr.slice(0, 8);
+
+      return [
+        { dimension: "知识掌握", score: 0, insight: "暂无" },
+        { dimension: "审题能力", score: 0, insight: "暂无" },
+        { dimension: "计算执行", score: 0, insight: "暂无" },
+        { dimension: "解题策略", score: 0, insight: "暂无" },
+      ];
+    }
+
+    function avg(items) {
+      if (!items.length) return 0;
+      const sum = items.reduce((s, i) => s + score(i.score, 0), 0);
+      return Math.round(sum / items.length);
+    }
+
+    function difficulty(v) {
+      const t = String(v || "");
+      if (t.includes("挑")) return "挑战";
+      if (t.includes("进")) return "进阶";
+      return "基础";
+    }
+
+    function formatTime(iso) {
+      const d = iso ? new Date(iso) : new Date();
+      if (Number.isNaN(d.getTime())) return "未知";
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      const h = String(d.getHours()).padStart(2, "0");
+      const mm = String(d.getMinutes()).padStart(2, "0");
+      return `${y}-${m}-${day} ${h}:${mm}`;
+    }
+
+    function toArray(v) { return Array.isArray(v) ? v : []; }
+    function clamp(v, min, max) { return Math.min(max, Math.max(min, v)); }
+
+    function score(v, fallback = 0) {
+      const n = Number(v);
+      if (!Number.isFinite(n)) return clamp(fallback, 0, 100);
+      return clamp(Math.round(n), 0, 100);
+    }
+
+    function e(v) {
+      return String(v)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function renderEmpty(message) {
+      app.innerHTML = `
+        <section class="empty">
+          <h1>暂时没有报告</h1>
+          <p>${e(message)}</p>
+          <a href="upload.html">去上传试卷</a>
+        </section>
+      `;
+    }
+  </script>
+</body>
+</html>
+

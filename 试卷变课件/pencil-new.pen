@@ -1,0 +1,2047 @@
+{
+  "version": "2.6",
+  "children": [
+    {
+      "type": "frame",
+      "id": "0iY8G",
+      "x": 0,
+      "y": 0,
+      "name": "试卷PPT生成器",
+      "width": 1440,
+      "fill": "#FAFAFA",
+      "layout": "vertical",
+      "children": [
+        {
+          "type": "frame",
+          "id": "czrsa",
+          "name": "Header",
+          "width": "fill_container",
+          "height": 72,
+          "fill": "#FFFFFF",
+          "stroke": {
+            "thickness": {
+              "bottom": 1
+            },
+            "fill": "#E5E5E5"
+          },
+          "padding": [
+            0,
+            80
+          ],
+          "justifyContent": "space_between",
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "frame",
+              "id": "JJYd7",
+              "name": "logo",
+              "gap": 12,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "oXwpX",
+                  "name": "logoIcon",
+                  "width": 36,
+                  "height": 36,
+                  "fill": "#0D6E6E",
+                  "cornerRadius": 8
+                },
+                {
+                  "type": "text",
+                  "id": "5uKaK",
+                  "name": "logoText",
+                  "fill": "#1A1A1A",
+                  "content": "智讲PPT",
+                  "fontFamily": "Inter",
+                  "fontSize": 22,
+                  "fontWeight": "600"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "KKG3C",
+              "name": "nav",
+              "gap": 32,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "DNiPB",
+                  "name": "navItem1",
+                  "fill": "#0D6E6E",
+                  "content": "首页",
+                  "fontFamily": "Inter",
+                  "fontSize": 15,
+                  "fontWeight": "500"
+                },
+                {
+                  "type": "text",
+                  "id": "v8Wr6",
+                  "name": "navItem2",
+                  "fill": "#666666",
+                  "content": "功能介绍",
+                  "fontFamily": "Inter",
+                  "fontSize": 15,
+                  "fontWeight": "500"
+                },
+                {
+                  "type": "text",
+                  "id": "fZ3vb",
+                  "name": "navItem3",
+                  "fill": "#666666",
+                  "content": "使用帮助",
+                  "fontFamily": "Inter",
+                  "fontSize": 15,
+                  "fontWeight": "500"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "ITBqy",
+              "name": "headerRight",
+              "gap": 16,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "QGSDl",
+                  "name": "loginBtn",
+                  "fill": "#666666",
+                  "content": "登录",
+                  "fontFamily": "Inter",
+                  "fontSize": 15,
+                  "fontWeight": "500"
+                },
+                {
+                  "type": "frame",
+                  "id": "Jc8kQ",
+                  "name": "startBtn",
+                  "fill": "#0D6E6E",
+                  "cornerRadius": 8,
+                  "padding": [
+                    10,
+                    24
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "LnWeq",
+                      "name": "startBtnText",
+                      "fill": "#FFFFFF",
+                      "content": "开始使用",
+                      "fontFamily": "Inter",
+                      "fontSize": 15,
+                      "fontWeight": "600"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "fwNqF",
+          "name": "Hero Section",
+          "width": "fill_container",
+          "fill": "#FFFFFF",
+          "layout": "vertical",
+          "gap": 32,
+          "padding": [
+            80,
+            120
+          ],
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "text",
+              "id": "Em8X2",
+              "name": "heroTitle",
+              "fill": "#1A1A1A",
+              "content": "试卷秒变讲评课件",
+              "textAlign": "center",
+              "fontFamily": "Inter",
+              "fontSize": 48,
+              "fontWeight": "700"
+            },
+            {
+              "type": "text",
+              "id": "wPzXn",
+              "name": "heroSubtitle",
+              "fill": "#666666",
+              "textGrowth": "fixed-width",
+              "width": 600,
+              "content": "上传试卷图片/PDF/Word，AI智能识别题目，一键生成高质量PPT讲评课件",
+              "textAlign": "center",
+              "fontFamily": "Inter",
+              "fontSize": 18
+            },
+            {
+              "type": "frame",
+              "id": "rz7xS",
+              "name": "Upload Area",
+              "width": 680,
+              "fill": "#FAFAFA",
+              "cornerRadius": 16,
+              "stroke": {
+                "thickness": 2,
+                "fill": "#E5E5E5"
+              },
+              "layout": "vertical",
+              "gap": 24,
+              "padding": 48,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "icon_font",
+                  "id": "aHdtL",
+                  "name": "uploadIcon",
+                  "width": 64,
+                  "height": 64,
+                  "iconFontName": "cloud-upload",
+                  "iconFontFamily": "lucide",
+                  "fill": "#0D6E6E"
+                },
+                {
+                  "type": "text",
+                  "id": "g2psX",
+                  "name": "uploadTitle",
+                  "fill": "#1A1A1A",
+                  "content": "拖拽文件到此处，或点击上传",
+                  "fontFamily": "Inter",
+                  "fontSize": 18,
+                  "fontWeight": "500"
+                },
+                {
+                  "type": "text",
+                  "id": "DOsIE",
+                  "name": "uploadHint",
+                  "fill": "#888888",
+                  "content": "支持 JPG、PNG、PDF、DOCX 格式，单个文件最大 20MB",
+                  "fontFamily": "Inter",
+                  "fontSize": 14
+                },
+                {
+                  "type": "frame",
+                  "id": "MRTFG",
+                  "name": "uploadBtnRow",
+                  "gap": 16,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "jdVNI",
+                      "name": "uploadBtn",
+                      "fill": "#0D6E6E",
+                      "cornerRadius": 8,
+                      "gap": 8,
+                      "padding": [
+                        14,
+                        32
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon_font",
+                          "id": "VYs6v",
+                          "name": "uploadBtnIcon",
+                          "width": 20,
+                          "height": 20,
+                          "iconFontName": "folder-open",
+                          "iconFontFamily": "lucide",
+                          "fill": "#FFFFFF"
+                        },
+                        {
+                          "type": "text",
+                          "id": "87bWw",
+                          "name": "uploadBtnText",
+                          "fill": "#FFFFFF",
+                          "content": "选择文件",
+                          "fontFamily": "Inter",
+                          "fontSize": 16,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "qff7d",
+                      "name": "cameraBtn",
+                      "fill": "#FFFFFF",
+                      "cornerRadius": 8,
+                      "stroke": {
+                        "thickness": 1,
+                        "fill": "#E5E5E5"
+                      },
+                      "gap": 8,
+                      "padding": [
+                        14,
+                        32
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon_font",
+                          "id": "MOnHj",
+                          "name": "cameraBtnIcon",
+                          "width": 20,
+                          "height": 20,
+                          "iconFontName": "camera",
+                          "iconFontFamily": "lucide",
+                          "fill": "#0D6E6E"
+                        },
+                        {
+                          "type": "text",
+                          "id": "CZb53",
+                          "name": "cameraBtnText",
+                          "fill": "#1A1A1A",
+                          "content": "拍照上传",
+                          "fontFamily": "Inter",
+                          "fontSize": 16,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "DFEmQ",
+          "name": "Preview Section",
+          "width": "fill_container",
+          "fill": "#F5F5F5",
+          "layout": "vertical",
+          "gap": 48,
+          "padding": 80,
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "frame",
+              "id": "J0hXp",
+              "name": "previewHeader",
+              "layout": "vertical",
+              "gap": 16,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "bwtjo",
+                  "name": "previewBadge",
+                  "fill": "#E8F5F5",
+                  "cornerRadius": 20,
+                  "padding": [
+                    6,
+                    16
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "gwybl",
+                      "name": "previewBadgeText",
+                      "fill": "#0D6E6E",
+                      "content": "实时预览",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "600"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "TDXgA",
+                  "name": "previewTitle",
+                  "fill": "#1A1A1A",
+                  "content": "生成的PPT课件预览",
+                  "fontFamily": "Inter",
+                  "fontSize": 36,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "text",
+                  "id": "xeFGj",
+                  "name": "previewSubtitle",
+                  "fill": "#666666",
+                  "content": "每道题一张PPT，全面讲解，信息密度高",
+                  "fontFamily": "Inter",
+                  "fontSize": 16
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "9F4tX",
+              "name": "Preview Container",
+              "width": 1200,
+              "gap": 32,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "QPvu3",
+                  "name": "Slide Nav",
+                  "width": 200,
+                  "layout": "vertical",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "psDbJ",
+                      "name": "slideNavTitle",
+                      "fill": "#888888",
+                      "content": "课件目录",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "qGVd5",
+                      "name": "slide1Nav",
+                      "width": "fill_container",
+                      "fill": "#0D6E6E",
+                      "cornerRadius": 8,
+                      "gap": 12,
+                      "padding": [
+                        12,
+                        16
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "sJpEl",
+                          "name": "slide1NavNum",
+                          "fill": "#FFFFFF",
+                          "content": "01",
+                          "fontFamily": "JetBrains Mono",
+                          "fontSize": 14,
+                          "fontWeight": "700"
+                        },
+                        {
+                          "type": "text",
+                          "id": "fTrVt",
+                          "name": "slide1NavText",
+                          "fill": "#FFFFFF",
+                          "content": "选择题 第1题",
+                          "fontFamily": "Inter",
+                          "fontSize": 14,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Qa5lF",
+                      "name": "slide2Nav",
+                      "width": "fill_container",
+                      "fill": "#FFFFFF",
+                      "cornerRadius": 8,
+                      "stroke": {
+                        "thickness": 1,
+                        "fill": "#E5E5E5"
+                      },
+                      "gap": 12,
+                      "padding": [
+                        12,
+                        16
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "9Y9Ir",
+                          "name": "slide2NavNum",
+                          "fill": "#888888",
+                          "content": "02",
+                          "fontFamily": "JetBrains Mono",
+                          "fontSize": 14,
+                          "fontWeight": "700"
+                        },
+                        {
+                          "type": "text",
+                          "id": "DhxeX",
+                          "name": "slide2NavText",
+                          "fill": "#666666",
+                          "content": "选择题 第2题",
+                          "fontFamily": "Inter",
+                          "fontSize": 14,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Pm4la",
+                      "name": "slide3Nav",
+                      "width": "fill_container",
+                      "fill": "#FFFFFF",
+                      "cornerRadius": 8,
+                      "stroke": {
+                        "thickness": 1,
+                        "fill": "#E5E5E5"
+                      },
+                      "gap": 12,
+                      "padding": [
+                        12,
+                        16
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Dnk4K",
+                          "name": "slide3NavNum",
+                          "fill": "#888888",
+                          "content": "03",
+                          "fontFamily": "JetBrains Mono",
+                          "fontSize": 14,
+                          "fontWeight": "700"
+                        },
+                        {
+                          "type": "text",
+                          "id": "BzSBv",
+                          "name": "slide3NavText",
+                          "fill": "#666666",
+                          "content": "填空题 第3题",
+                          "fontFamily": "Inter",
+                          "fontSize": 14,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "IfjAw",
+                      "name": "slide4Nav",
+                      "width": "fill_container",
+                      "fill": "#FFFFFF",
+                      "cornerRadius": 8,
+                      "stroke": {
+                        "thickness": 1,
+                        "fill": "#E5E5E5"
+                      },
+                      "gap": 12,
+                      "padding": [
+                        12,
+                        16
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "xe01R",
+                          "name": "slide4NavNum",
+                          "fill": "#888888",
+                          "content": "04",
+                          "fontFamily": "JetBrains Mono",
+                          "fontSize": 14,
+                          "fontWeight": "700"
+                        },
+                        {
+                          "type": "text",
+                          "id": "zZVZn",
+                          "name": "slide4NavText",
+                          "fill": "#666666",
+                          "content": "解答题 第4题",
+                          "fontFamily": "Inter",
+                          "fontSize": 14,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Kwi2I",
+                  "name": "Slide Preview",
+                  "clip": true,
+                  "width": "fill_container",
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 12,
+                  "stroke": {
+                    "thickness": 1,
+                    "fill": "#E5E5E5"
+                  },
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "AcpoU",
+                      "name": "slideHeader",
+                      "width": "fill_container",
+                      "height": 56,
+                      "fill": "#0D6E6E",
+                      "padding": [
+                        0,
+                        24
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "GRsF8",
+                          "name": "slideHeaderLeft",
+                          "gap": 12,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "X8l9k",
+                              "name": "slideNum",
+                              "fill": "#FFFFFF20",
+                              "cornerRadius": 4,
+                              "padding": [
+                                4,
+                                12
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "nc2rP",
+                                  "name": "slideNumText",
+                                  "fill": "#FFFFFF",
+                                  "content": "第 1 题",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 14,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "gYKVo",
+                              "name": "slideType",
+                              "fill": "#FFFFFF",
+                              "content": "选择题 · 数学",
+                              "fontFamily": "Inter",
+                              "fontSize": 14,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "x3eAk",
+                          "name": "slideHeaderRight",
+                          "gap": 8,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "VaR6M",
+                              "name": "diffBadge",
+                              "fill": "#E07B54",
+                              "cornerRadius": 4,
+                              "padding": [
+                                4,
+                                10
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "2GAdf",
+                                  "name": "diffBadgeText",
+                                  "fill": "#FFFFFF",
+                                  "content": "中等难度",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 12,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "PivlD",
+                              "name": "scoreBadge",
+                              "fill": "#FFFFFF20",
+                              "cornerRadius": 4,
+                              "padding": [
+                                4,
+                                10
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "qMUga",
+                                  "name": "scoreBadgeText",
+                                  "fill": "#FFFFFF",
+                                  "content": "5分",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 12,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "x0jvW",
+                      "name": "Slide Content",
+                      "width": "fill_container",
+                      "gap": 24,
+                      "padding": 24,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "UwoEA",
+                          "name": "Left Column",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 20,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "AX6lj",
+                              "name": "questionSection",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 12,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "rgN84",
+                                  "name": "questionLabel",
+                                  "gap": 8,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon_font",
+                                      "id": "HMoTO",
+                                      "name": "questionIcon",
+                                      "width": 18,
+                                      "height": 18,
+                                      "iconFontName": "file-text",
+                                      "iconFontFamily": "lucide",
+                                      "fill": "#0D6E6E"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "TXqn6",
+                                      "name": "questionLabelText",
+                                      "fill": "#0D6E6E",
+                                      "content": "题目内容",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 14,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "rX6ZZ",
+                                  "name": "questionText",
+                                  "fill": "#1A1A1A",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "已知函数 f(x) = x³ - 3x + 1，求函数在区间 [-2, 2] 上的最大值和最小值。",
+                                  "lineHeight": 1.6,
+                                  "fontFamily": "Inter",
+                                  "fontSize": 15
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "kQGNf",
+                              "name": "optionsSection",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 10,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "PZKnU",
+                                  "name": "optionA",
+                                  "width": "fill_container",
+                                  "fill": "#F5F5F5",
+                                  "cornerRadius": 8,
+                                  "gap": 10,
+                                  "padding": [
+                                    10,
+                                    14
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "8ME5z",
+                                      "name": "optionALetter",
+                                      "fill": "#888888",
+                                      "content": "A",
+                                      "fontFamily": "JetBrains Mono",
+                                      "fontSize": 14,
+                                      "fontWeight": "700"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "IqN3C",
+                                      "name": "optionAText",
+                                      "fill": "#666666",
+                                      "content": "最大值为 3，最小值为 -1",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 14
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "KfP5i",
+                                  "name": "optionB",
+                                  "width": "fill_container",
+                                  "fill": "#E8F5F5",
+                                  "cornerRadius": 8,
+                                  "stroke": {
+                                    "thickness": 2,
+                                    "fill": "#0D6E6E"
+                                  },
+                                  "gap": 10,
+                                  "padding": [
+                                    10,
+                                    14
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon_font",
+                                      "id": "BDXRl",
+                                      "name": "optionBIcon",
+                                      "width": 18,
+                                      "height": 18,
+                                      "iconFontName": "circle-check",
+                                      "iconFontFamily": "lucide",
+                                      "fill": "#0D6E6E"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "DyrS0",
+                                      "name": "optionBLetter",
+                                      "fill": "#0D6E6E",
+                                      "content": "B",
+                                      "fontFamily": "JetBrains Mono",
+                                      "fontSize": 14,
+                                      "fontWeight": "700"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "vMQzM",
+                                      "name": "optionBText",
+                                      "fill": "#0D6E6E",
+                                      "content": "最大值为 3，最小值为 -1 (正确答案)",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 14,
+                                      "fontWeight": "500"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Y03mI",
+                                  "name": "optionC",
+                                  "width": "fill_container",
+                                  "fill": "#F5F5F5",
+                                  "cornerRadius": 8,
+                                  "gap": 10,
+                                  "padding": [
+                                    10,
+                                    14
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "XlaQT",
+                                      "name": "optionCLetter",
+                                      "fill": "#888888",
+                                      "content": "C",
+                                      "fontFamily": "JetBrains Mono",
+                                      "fontSize": 14,
+                                      "fontWeight": "700"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "H85da",
+                                      "name": "optionCText",
+                                      "fill": "#666666",
+                                      "content": "最大值为 1，最小值为 -3",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 14
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "EAmbi",
+                                  "name": "optionD",
+                                  "width": "fill_container",
+                                  "fill": "#F5F5F5",
+                                  "cornerRadius": 8,
+                                  "gap": 10,
+                                  "padding": [
+                                    10,
+                                    14
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "WoOiG",
+                                      "name": "optionDLetter",
+                                      "fill": "#888888",
+                                      "content": "D",
+                                      "fontFamily": "JetBrains Mono",
+                                      "fontSize": 14,
+                                      "fontWeight": "700"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "pebSo",
+                                      "name": "optionDText",
+                                      "fill": "#666666",
+                                      "content": "最大值为 5，最小值为 -3",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 14
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "TzhWF",
+                          "name": "Right Column",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 20,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "L0Nx6",
+                              "name": "analysisSection",
+                              "width": "fill_container",
+                              "fill": "#FAFAFA",
+                              "cornerRadius": 12,
+                              "layout": "vertical",
+                              "gap": 12,
+                              "padding": 16,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "z6FvZ",
+                                  "name": "analysisLabel",
+                                  "gap": 8,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon_font",
+                                      "id": "pgXZc",
+                                      "name": "analysisIcon",
+                                      "width": 18,
+                                      "height": 18,
+                                      "iconFontName": "lightbulb",
+                                      "iconFontFamily": "lucide",
+                                      "fill": "#E07B54"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "vNcoU",
+                                      "name": "analysisLabelText",
+                                      "fill": "#E07B54",
+                                      "content": "解题思路",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 14,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "AEu6q",
+                                  "name": "analysisText",
+                                  "fill": "#666666",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "1. 求导：f'(x) = 3x² - 3 = 3(x+1)(x-1)\n2. 令 f'(x) = 0，得 x = -1 或 x = 1\n3. 计算各点函数值：\n   • f(-2) = -8 + 6 + 1 = -1\n   • f(-1) = -1 + 3 + 1 = 3\n   • f(1) = 1 - 3 + 1 = -1\n   • f(2) = 8 - 6 + 1 = 3\n4. 比较得：最大值为 3，最小值为 -1",
+                                  "lineHeight": 1.7,
+                                  "fontFamily": "Inter",
+                                  "fontSize": 13
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "OYlD1",
+                              "name": "knowledgeSection",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 10,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "Q7uxr",
+                                  "name": "knowledgeLabel",
+                                  "gap": 8,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon_font",
+                                      "id": "JfZzc",
+                                      "name": "knowledgeIcon",
+                                      "width": 18,
+                                      "height": 18,
+                                      "iconFontName": "book-open",
+                                      "iconFontFamily": "lucide",
+                                      "fill": "#0D6E6E"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "uSCaq",
+                                      "name": "knowledgeLabelText",
+                                      "fill": "#0D6E6E",
+                                      "content": "知识点",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 14,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "qePSA",
+                                  "name": "knowledgeTags",
+                                  "width": "fill_container",
+                                  "gap": 8,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "dUh3J",
+                                      "name": "tag1",
+                                      "fill": "#E8F5F5",
+                                      "cornerRadius": 16,
+                                      "padding": [
+                                        6,
+                                        12
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "kZTpX",
+                                          "name": "tag1Text",
+                                          "fill": "#0D6E6E",
+                                          "content": "导数",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 12,
+                                          "fontWeight": "500"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "5Y3hX",
+                                      "name": "tag2",
+                                      "fill": "#E8F5F5",
+                                      "cornerRadius": 16,
+                                      "padding": [
+                                        6,
+                                        12
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "mfucl",
+                                          "name": "tag2Text",
+                                          "fill": "#0D6E6E",
+                                          "content": "极值",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 12,
+                                          "fontWeight": "500"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "WdtvO",
+                                      "name": "tag3",
+                                      "fill": "#E8F5F5",
+                                      "cornerRadius": 16,
+                                      "padding": [
+                                        6,
+                                        12
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "6Or2W",
+                                          "name": "tag3Text",
+                                          "fill": "#0D6E6E",
+                                          "content": "闭区间最值",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 12,
+                                          "fontWeight": "500"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "SClMh",
+              "name": "downloadRow",
+              "gap": 16,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "akvdw",
+                  "name": "downloadBtn",
+                  "fill": "#0D6E6E",
+                  "cornerRadius": 8,
+                  "gap": 10,
+                  "padding": [
+                    14,
+                    32
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon_font",
+                      "id": "KgD0m",
+                      "name": "downloadIcon",
+                      "width": 20,
+                      "height": 20,
+                      "iconFontName": "download",
+                      "iconFontFamily": "lucide",
+                      "fill": "#FFFFFF"
+                    },
+                    {
+                      "type": "text",
+                      "id": "abBNe",
+                      "name": "downloadText",
+                      "fill": "#FFFFFF",
+                      "content": "下载PPT课件",
+                      "fontFamily": "Inter",
+                      "fontSize": 16,
+                      "fontWeight": "600"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "2tUfh",
+                  "name": "previewBtn",
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 8,
+                  "stroke": {
+                    "thickness": 1,
+                    "fill": "#E5E5E5"
+                  },
+                  "gap": 10,
+                  "padding": [
+                    14,
+                    32
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon_font",
+                      "id": "vnoVW",
+                      "name": "previewIcon",
+                      "width": 20,
+                      "height": 20,
+                      "iconFontName": "maximize",
+                      "iconFontFamily": "lucide",
+                      "fill": "#0D6E6E"
+                    },
+                    {
+                      "type": "text",
+                      "id": "8ssiK",
+                      "name": "previewText",
+                      "fill": "#1A1A1A",
+                      "content": "全屏预览",
+                      "fontFamily": "Inter",
+                      "fontSize": 16,
+                      "fontWeight": "500"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "QaVuv",
+                  "name": "slideCount",
+                  "fill": "#888888",
+                  "content": "共 12 张课件",
+                  "fontFamily": "Inter",
+                  "fontSize": 14
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "PSCF3",
+          "name": "Features Section",
+          "width": "fill_container",
+          "fill": "#FFFFFF",
+          "layout": "vertical",
+          "gap": 48,
+          "padding": [
+            80,
+            120
+          ],
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "frame",
+              "id": "cKyK9",
+              "name": "featuresHeader",
+              "layout": "vertical",
+              "gap": 16,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "LFMzd",
+                  "name": "featuresBadge",
+                  "fill": "#E8F5F5",
+                  "cornerRadius": 20,
+                  "padding": [
+                    6,
+                    16
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "KPT67",
+                      "name": "featuresBadgeText",
+                      "fill": "#0D6E6E",
+                      "content": "核心功能",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "600"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "V4VkO",
+                  "name": "featuresTitle",
+                  "fill": "#1A1A1A",
+                  "content": "为什么选择智讲PPT",
+                  "fontFamily": "Inter",
+                  "fontSize": 36,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "text",
+                  "id": "xJVEQ",
+                  "name": "featuresSubtitle",
+                  "fill": "#666666",
+                  "content": "专为教师设计的试卷讲评工具，让备课更轻松",
+                  "fontFamily": "Inter",
+                  "fontSize": 16
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "w8N5K",
+              "name": "Features Grid",
+              "width": "fill_container",
+              "gap": 24,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "MiVbU",
+                  "name": "feature1",
+                  "width": "fill_container",
+                  "fill": "#FAFAFA",
+                  "cornerRadius": 16,
+                  "layout": "vertical",
+                  "gap": 16,
+                  "padding": 28,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "pe0hE",
+                      "name": "feature1Icon",
+                      "width": 48,
+                      "height": 48,
+                      "fill": "#0D6E6E",
+                      "cornerRadius": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon_font",
+                          "id": "BIOUN",
+                          "name": "feature1IconInner",
+                          "width": 24,
+                          "height": 24,
+                          "iconFontName": "scan",
+                          "iconFontFamily": "lucide",
+                          "fill": "#FFFFFF"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "QE24Y",
+                      "name": "feature1Title",
+                      "fill": "#1A1A1A",
+                      "content": "智能识别",
+                      "fontFamily": "Inter",
+                      "fontSize": 20,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "text",
+                      "id": "jLMlg",
+                      "name": "feature1Desc",
+                      "fill": "#666666",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "AI自动识别试卷中的每道题目，支持手写体和印刷体，准确率高达98%",
+                      "lineHeight": 1.6,
+                      "fontFamily": "Inter",
+                      "fontSize": 14
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Cxtwb",
+                  "name": "feature2",
+                  "width": "fill_container",
+                  "fill": "#FAFAFA",
+                  "cornerRadius": 16,
+                  "layout": "vertical",
+                  "gap": 16,
+                  "padding": 28,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "nbf3C",
+                      "name": "feature2Icon",
+                      "width": 48,
+                      "height": 48,
+                      "fill": "#E07B54",
+                      "cornerRadius": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon_font",
+                          "id": "ovp6d",
+                          "name": "feature2IconInner",
+                          "width": 24,
+                          "height": 24,
+                          "iconFontName": "zap",
+                          "iconFontFamily": "lucide",
+                          "fill": "#FFFFFF"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "UvEfu",
+                      "name": "feature2Title",
+                      "fill": "#1A1A1A",
+                      "content": "一键生成",
+                      "fontFamily": "Inter",
+                      "fontSize": 20,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "text",
+                      "id": "WPze9",
+                      "name": "feature2Desc",
+                      "fill": "#666666",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "上传文件后自动生成PPT课件，每道题一张幻灯片，包含题目、答案、解析",
+                      "lineHeight": 1.6,
+                      "fontFamily": "Inter",
+                      "fontSize": 14
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "9UiEM",
+                  "name": "feature3",
+                  "width": "fill_container",
+                  "fill": "#FAFAFA",
+                  "cornerRadius": 16,
+                  "layout": "vertical",
+                  "gap": 16,
+                  "padding": 28,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "dJb2S",
+                      "name": "feature3Icon",
+                      "width": 48,
+                      "height": 48,
+                      "fill": "#0D6E6E",
+                      "cornerRadius": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon_font",
+                          "id": "jr2Tt",
+                          "name": "feature3IconInner",
+                          "width": 24,
+                          "height": 24,
+                          "iconFontName": "layout-template",
+                          "iconFontFamily": "lucide",
+                          "fill": "#FFFFFF"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "mdoTL",
+                      "name": "feature3Title",
+                      "fill": "#1A1A1A",
+                      "content": "信息密集",
+                      "fontFamily": "Inter",
+                      "fontSize": 20,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "text",
+                      "id": "WcCec",
+                      "name": "feature3Desc",
+                      "fill": "#666666",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "每张PPT包含完整讲解内容：题目、选项、正确答案、解题思路、知识点标签",
+                      "lineHeight": 1.6,
+                      "fontFamily": "Inter",
+                      "fontSize": 14
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ofQWO",
+                  "name": "feature4",
+                  "width": "fill_container",
+                  "fill": "#FAFAFA",
+                  "cornerRadius": 16,
+                  "layout": "vertical",
+                  "gap": 16,
+                  "padding": 28,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "RXbRD",
+                      "name": "feature4Icon",
+                      "width": 48,
+                      "height": 48,
+                      "fill": "#E07B54",
+                      "cornerRadius": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon_font",
+                          "id": "M0ZoX",
+                          "name": "feature4IconInner",
+                          "width": 24,
+                          "height": 24,
+                          "iconFontName": "file-down",
+                          "iconFontFamily": "lucide",
+                          "fill": "#FFFFFF"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "OdADf",
+                      "name": "feature4Title",
+                      "fill": "#1A1A1A",
+                      "content": "多格式支持",
+                      "fontFamily": "Inter",
+                      "fontSize": 20,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "text",
+                      "id": "VmplJ",
+                      "name": "feature4Desc",
+                      "fill": "#666666",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "支持上传图片、PDF、Word文档，生成的PPT可在线预览或下载为PPTX格式",
+                      "lineHeight": 1.6,
+                      "fontFamily": "Inter",
+                      "fontSize": 14
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "4TK5o",
+          "name": "Steps Section",
+          "width": "fill_container",
+          "fill": "#F5F5F5",
+          "layout": "vertical",
+          "gap": 48,
+          "padding": [
+            80,
+            120
+          ],
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "frame",
+              "id": "rIvfV",
+              "name": "stepsHeader",
+              "layout": "vertical",
+              "gap": 16,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "PDG6n",
+                  "name": "stepsBadge",
+                  "fill": "#E8F5F5",
+                  "cornerRadius": 20,
+                  "padding": [
+                    6,
+                    16
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "MRPlT",
+                      "name": "stepsBadgeText",
+                      "fill": "#0D6E6E",
+                      "content": "使用流程",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "600"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "7P1u9",
+                  "name": "stepsTitle",
+                  "fill": "#1A1A1A",
+                  "content": "三步完成课件制作",
+                  "fontFamily": "Inter",
+                  "fontSize": 36,
+                  "fontWeight": "700"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "94H2H",
+              "name": "Steps Grid",
+              "width": "fill_container",
+              "gap": 32,
+              "justifyContent": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "aImCy",
+                  "name": "step1",
+                  "width": 320,
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 16,
+                  "stroke": {
+                    "thickness": 1,
+                    "fill": "#E5E5E5"
+                  },
+                  "layout": "vertical",
+                  "gap": 20,
+                  "padding": 32,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "nc71v",
+                      "name": "step1Num",
+                      "width": 56,
+                      "height": 56,
+                      "fill": "#0D6E6E",
+                      "cornerRadius": 28,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "nfSOS",
+                          "name": "step1NumText",
+                          "fill": "#FFFFFF",
+                          "content": "1",
+                          "fontFamily": "JetBrains Mono",
+                          "fontSize": 24,
+                          "fontWeight": "700"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "T5XdE",
+                      "name": "step1Title",
+                      "fill": "#1A1A1A",
+                      "content": "上传试卷",
+                      "fontFamily": "Inter",
+                      "fontSize": 20,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "text",
+                      "id": "LBeIg",
+                      "name": "step1Desc",
+                      "fill": "#666666",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "拖拽或点击上传试卷图片、PDF或Word文档",
+                      "lineHeight": 1.5,
+                      "textAlign": "center",
+                      "fontFamily": "Inter",
+                      "fontSize": 14
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ENOVw",
+                  "name": "step2",
+                  "width": 320,
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 16,
+                  "stroke": {
+                    "thickness": 1,
+                    "fill": "#E5E5E5"
+                  },
+                  "layout": "vertical",
+                  "gap": 20,
+                  "padding": 32,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "qrkHB",
+                      "name": "step2Num",
+                      "width": 56,
+                      "height": 56,
+                      "fill": "#E07B54",
+                      "cornerRadius": 28,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "1IcLW",
+                          "name": "step2NumText",
+                          "fill": "#FFFFFF",
+                          "content": "2",
+                          "fontFamily": "JetBrains Mono",
+                          "fontSize": 24,
+                          "fontWeight": "700"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "VzR47",
+                      "name": "step2Title",
+                      "fill": "#1A1A1A",
+                      "content": "AI智能处理",
+                      "fontFamily": "Inter",
+                      "fontSize": 20,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "text",
+                      "id": "id7KD",
+                      "name": "step2Desc",
+                      "fill": "#666666",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "系统自动识别题目并生成详细的讲解内容",
+                      "lineHeight": 1.5,
+                      "textAlign": "center",
+                      "fontFamily": "Inter",
+                      "fontSize": 14
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "mhJUG",
+                  "name": "step3",
+                  "width": 320,
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 16,
+                  "stroke": {
+                    "thickness": 1,
+                    "fill": "#E5E5E5"
+                  },
+                  "layout": "vertical",
+                  "gap": 20,
+                  "padding": 32,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Wpbti",
+                      "name": "step3Num",
+                      "width": 56,
+                      "height": 56,
+                      "fill": "#0D6E6E",
+                      "cornerRadius": 28,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "GxaAf",
+                          "name": "step3NumText",
+                          "fill": "#FFFFFF",
+                          "content": "3",
+                          "fontFamily": "JetBrains Mono",
+                          "fontSize": 24,
+                          "fontWeight": "700"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "8wQF5",
+                      "name": "step3Title",
+                      "fill": "#1A1A1A",
+                      "content": "预览下载",
+                      "fontFamily": "Inter",
+                      "fontSize": 20,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "text",
+                      "id": "IHUwP",
+                      "name": "step3Desc",
+                      "fill": "#666666",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "在线预览PPT课件，满意后一键下载使用",
+                      "lineHeight": 1.5,
+                      "textAlign": "center",
+                      "fontFamily": "Inter",
+                      "fontSize": 14
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "bJJpD",
+          "name": "Footer",
+          "width": "fill_container",
+          "fill": "#1A1A1A",
+          "layout": "vertical",
+          "gap": 32,
+          "padding": [
+            48,
+            120
+          ],
+          "children": [
+            {
+              "type": "frame",
+              "id": "uF2V8",
+              "name": "footerTop",
+              "width": "fill_container",
+              "justifyContent": "space_between",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "rKU3B",
+                  "name": "footerBrand",
+                  "layout": "vertical",
+                  "gap": 16,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "CUidM",
+                      "name": "footerLogo",
+                      "gap": 12,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "19avU",
+                          "name": "footerLogoIcon",
+                          "width": 32,
+                          "height": 32,
+                          "fill": "#0D6E6E",
+                          "cornerRadius": 8
+                        },
+                        {
+                          "type": "text",
+                          "id": "3XUVd",
+                          "name": "footerLogoText",
+                          "fill": "#FFFFFF",
+                          "content": "智讲PPT",
+                          "fontFamily": "Inter",
+                          "fontSize": 20,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "ejIa3",
+                      "name": "footerSlogan",
+                      "fill": "#888888",
+                      "content": "让试卷讲评更轻松",
+                      "fontFamily": "Inter",
+                      "fontSize": 14
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "HUJy1",
+                  "name": "footerLinks",
+                  "gap": 64,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "VBcJm",
+                      "name": "linkCol1",
+                      "layout": "vertical",
+                      "gap": 16,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "CeAFn",
+                          "name": "linkCol1Title",
+                          "fill": "#FFFFFF",
+                          "content": "产品",
+                          "fontFamily": "Inter",
+                          "fontSize": 14,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "hYbAC",
+                          "name": "linkCol1Item1",
+                          "fill": "#888888",
+                          "content": "功能介绍",
+                          "fontFamily": "Inter",
+                          "fontSize": 14
+                        },
+                        {
+                          "type": "text",
+                          "id": "zqahl",
+                          "name": "linkCol1Item2",
+                          "fill": "#888888",
+                          "content": "使用教程",
+                          "fontFamily": "Inter",
+                          "fontSize": 14
+                        },
+                        {
+                          "type": "text",
+                          "id": "CcwQi",
+                          "name": "linkCol1Item3",
+                          "fill": "#888888",
+                          "content": "更新日志",
+                          "fontFamily": "Inter",
+                          "fontSize": 14
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "f7i8q",
+                      "name": "linkCol2",
+                      "layout": "vertical",
+                      "gap": 16,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Q0Dkt",
+                          "name": "linkCol2Title",
+                          "fill": "#FFFFFF",
+                          "content": "支持",
+                          "fontFamily": "Inter",
+                          "fontSize": 14,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "UewZX",
+                          "name": "linkCol2Item1",
+                          "fill": "#888888",
+                          "content": "帮助中心",
+                          "fontFamily": "Inter",
+                          "fontSize": 14
+                        },
+                        {
+                          "type": "text",
+                          "id": "SlAhV",
+                          "name": "linkCol2Item2",
+                          "fill": "#888888",
+                          "content": "联系我们",
+                          "fontFamily": "Inter",
+                          "fontSize": 14
+                        },
+                        {
+                          "type": "text",
+                          "id": "AvrwU",
+                          "name": "linkCol2Item3",
+                          "fill": "#888888",
+                          "content": "反馈建议",
+                          "fontFamily": "Inter",
+                          "fontSize": 14
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "77d1Y",
+                      "name": "linkCol3",
+                      "layout": "vertical",
+                      "gap": 16,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "n2Cpe",
+                          "name": "linkCol3Title",
+                          "fill": "#FFFFFF",
+                          "content": "关于",
+                          "fontFamily": "Inter",
+                          "fontSize": 14,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "2125w",
+                          "name": "linkCol3Item1",
+                          "fill": "#888888",
+                          "content": "关于我们",
+                          "fontFamily": "Inter",
+                          "fontSize": 14
+                        },
+                        {
+                          "type": "text",
+                          "id": "hxW3r",
+                          "name": "linkCol3Item2",
+                          "fill": "#888888",
+                          "content": "隐私政策",
+                          "fontFamily": "Inter",
+                          "fontSize": 14
+                        },
+                        {
+                          "type": "text",
+                          "id": "4UkYj",
+                          "name": "linkCol3Item3",
+                          "fill": "#888888",
+                          "content": "服务条款",
+                          "fontFamily": "Inter",
+                          "fontSize": 14
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "qihap",
+              "name": "footerDivider",
+              "width": "fill_container",
+              "height": 1,
+              "fill": "#333333"
+            },
+            {
+              "type": "frame",
+              "id": "vUbnJ",
+              "name": "footerBottom",
+              "width": "fill_container",
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "ZNIac",
+                  "name": "footerCopyright",
+                  "fill": "#666666",
+                  "content": "© 2024 智讲PPT. All rights reserved.",
+                  "fontFamily": "Inter",
+                  "fontSize": 13
+                },
+                {
+                  "type": "frame",
+                  "id": "ClRfS",
+                  "name": "footerSocial",
+                  "gap": 16,
+                  "children": [
+                    {
+                      "type": "icon_font",
+                      "id": "w4TaC",
+                      "name": "socialIcon1",
+                      "width": 20,
+                      "height": 20,
+                      "iconFontName": "mail",
+                      "iconFontFamily": "lucide",
+                      "fill": "#666666"
+                    },
+                    {
+                      "type": "icon_font",
+                      "id": "U4Vr1",
+                      "name": "socialIcon2",
+                      "width": 20,
+                      "height": 20,
+                      "iconFontName": "phone",
+                      "iconFontFamily": "lucide",
+                      "fill": "#666666"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

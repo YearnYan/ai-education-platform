@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>板书艺术家 - 赛博工头燕哥</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts: Zcool KuaiLe for Chalk Style -->
+    <link href="https://fonts.googleapis.com/css2?family=Zcool+KuaiLe&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            background-color: #E2E8F0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Blackboard Texture */
+        .blackboard {
+            background-color: #1a3c28;
+            /* Base Dark Green */
+            background-image:
+                radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.05) 0%, rgba(0, 0, 0, 0.3) 100%);
+            /* Removed Noise Texture for Clean Look */
+            box-shadow:
+                inset 0 0 50px rgba(0, 0, 0, 0.5),
+                0 20px 25px -5px rgba(0, 0, 0, 0.3);
+            border: 12px solid #5a3a22;
+            /* Wood border */
+            border-radius: 8px;
+            position: relative;
+        }
+
+        /* Chalk Dust Tray */
+        .chalk-tray {
+            background: #5a3a22;
+            height: 20px;
+            width: 100%;
+            position: absolute;
+            bottom: -20px;
+            left: 0;
+            border-bottom-left-radius: 4px;
+            border-bottom-right-radius: 4px;
+            box-shadow: 0 5px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Handwritten Chalk Font */
+        .font-chalk {
+            font-family: 'Zcool KuaiLe', cursive;
+        }
+
+        /* Clean Vector Lines - No Filter */
+        .chalk-effect {
+            /* filter: url('#chalk-filter'); REMOVED */
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 3px;
+        }
+
+        .loading-chalk {
+            animation: writing 1s infinite alternate;
+        }
+
+        @keyframes writing {
+            from {
+                transform: rotate(-5deg);
+            }
+
+            to {
+                transform: rotate(5deg);
+            }
+        }
+    </style>
+</head>
+
+<body class="h-screen flex flex-col overflow-hidden">
+
+    <!-- Header -->
+    <header class="bg-slate-800 text-white py-3 px-6 shadow-md flex justify-between items-center z-10">
+        <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 bg-white/10 rounded-lg flex items-center justify-center">
+                <i class="fas fa-palette text-yellow-400 text-xl"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold font-chalk tracking-widest text-yellow-50">板书艺术家</h1>
+                <p class="text-xs text-slate-400">AI Intelligent Blackboard Designer</p>
+            </div>
+        </div>
+        <div class="space-x-3">
+            <button onclick="exportImage()"
+                class="bg-emerald-600 hover:bg-emerald-500 px-4 py-1.5 rounded text-sm font-bold transition flex items-center space-x-2">
+                <i class="fas fa-download"></i> <span>保存板书</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow flex h-full">
+
+        <!-- Left: Control Panel -->
+        <div class="w-1/3 bg-white border-r border-slate-200 p-6 flex flex-col z-10 shadow-lg max-w-[400px]">
+
+            <div class="mb-6 flex-grow flex flex-col">
+                <label class="block text-slate-700 font-bold mb-2"><i
+                        class="fas fa-file-upload mr-2 text-indigo-500"></i>上传教材/教案</label>
+
+                <div id="dropZone"
+                    class="flex-grow border-2 border-dashed border-slate-300 rounded-xl bg-slate-50 flex flex-col items-center justify-center p-6 cursor-pointer hover:border-indigo-500 hover:bg-indigo-50 transition group"
+                    onclick="document.getElementById('fileInput').click()">
+                    <input type="file" id="fileInput" class="hidden" accept="image/*,.pdf,.doc,.docx"
+                        onchange="handleFileSelect(this.files[0])">
+
+                    <div id="uploadPlaceholder" class="text-center group-hover:scale-105 transition duration-300">
+                        <div
+                            class="w-16 h-16 bg-white rounded-full shadow-sm flex items-center justify-center mx-auto mb-4 group-hover:shadow-md">
+                            <i class="fas fa-cloud-upload-alt text-3xl text-indigo-400 group-hover:text-indigo-600"></i>
+                        </div>
+                        <h3 class="text-slate-700 font-bold mb-1">点击或拖拽上传</h3>
+                        <p class="text-xs text-slate-400">支持 课本照片 / PDF / Word / 教案图</p>
+                    </div>
+
+                    <div id="filePreview" class="hidden w-full h-full flex flex-col items-center justify-center">
+                        <img id="previewImg" src=""
+                            class="max-h-32 rounded shadow-sm mb-3 object-cover border border-slate-200">
+                        <div class="flex items-center space-x-2">
+                            <span id="fileName"
+                                class="text-xs font-bold text-slate-600 truncate max-w-[150px]">filename.jpg</span>
+                            <button onclick="clearFile(event)" class="text-red-400 hover:text-red-600"><i
+                                    class="fas fa-times-circle"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-6">
+                <label class="block text-slate-700 font-bold mb-3"><i
+                        class="fas fa-layer-group mr-2 text-indigo-500"></i>板书结构类型</label>
+                <div class="grid grid-cols-2 gap-3 max-h-[200px] overflow-y-auto pr-1 custom-scrollbar">
+
+                    <!-- Auto Mode -->
+                    <button onclick="selectType('auto')"
+                        class="type-btn col-span-2 p-3 rounded-lg border-2 border-indigo-100 bg-indigo-50/50 hover:border-indigo-500 hover:bg-indigo-100 text-left transition tool-card group active-type ring-2 ring-indigo-500"
+                        data-value="auto">
+                        <div class="flex items-center">
+                            <div
+                                class="w-8 h-8 rounded-full bg-indigo-500 text-white flex items-center justify-center mr-3 animate-pulse">
+                                <i class="fas fa-magic"></i>
+                            </div>
+                            <div>
+                                <div class="text-sm font-bold text-indigo-900">✨ AI 自动推荐结构</div>
+                                <div class="text-xs text-indigo-500 mt-0.5">根据内容匹配最优板书</div>
+                            </div>
+                        </div>
+                    </button>
+
+                    <button onclick="selectType('mindmap')"
+                        class="type-btn p-3 rounded-lg border border-slate-200 hover:border-indigo-500 hover:bg-indigo-50 text-left transition tool-card group"
+                        data-value="mindmap">
+                        <i class="fas fa-project-diagram text-indigo-500 mb-2 group-hover:scale-110 transition"></i>
+                        <div class="text-sm font-bold text-slate-700">思维导图式</div>
+                        <div class="text-xs text-slate-400 mt-1">适合发散性知识点</div>
+                    </button>
+                    <button onclick="selectType('timeline')"
+                        class="type-btn p-3 rounded-lg border border-slate-200 hover:border-indigo-500 hover:bg-indigo-50 text-left transition tool-card group"
+                        data-value="timeline">
+                        <i class="fas fa-history text-orange-500 mb-2 group-hover:scale-110 transition"></i>
+                        <div class="text-sm font-bold text-slate-700">时间轴式</div>
+                        <div class="text-xs text-slate-400 mt-1">适合历史/叙事流程</div>
+                    </button>
+                    <button onclick="selectType('comparison')"
+                        class="type-btn p-3 rounded-lg border border-slate-200 hover:border-indigo-500 hover:bg-indigo-50 text-left transition tool-card group"
+                        data-value="comparison">
+                        <i class="fas fa-balance-scale text-emerald-500 mb-2 group-hover:scale-110 transition"></i>
+                        <div class="text-sm font-bold text-slate-700">对比分析式</div>
+                        <div class="text-xs text-slate-400 mt-1">适合易混淆概念</div>
+                    </button>
+                    <button onclick="selectType('structure')"
+                        class="type-btn p-3 rounded-lg border border-slate-200 hover:border-indigo-500 hover:bg-indigo-50 text-left transition tool-card group"
+                        data-value="structure">
+                        <i class="fas fa-sitemap text-blue-500 mb-2 group-hover:scale-110 transition"></i>
+                        <div class="text-sm font-bold text-slate-700">组织架构式</div>
+                        <div class="text-xs text-slate-400 mt-1">适合层级关系</div>
+                    </button>
+                </div>
+            </div>
+
+            <button onclick="generateBoard()" id="genBtn"
+                class="mt-auto w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-bold py-3 rounded-xl shadow-lg transition transform active:scale-95 flex items-center justify-center">
+                <i class="fas fa-pen-nib mr-2"></i> 开始设计板书
+            </button>
+        </div>
+
+        <!-- Right: Blackboard Canvas -->
+        <div class="flex-grow bg-slate-200 p-8 flex items-center justify-center overflow-auto relative">
+
+            <div id="loadingOverlay"
+                class="hidden absolute inset-0 bg-black/60 z-50 flex flex-col items-center justify-center text-white backdrop-blur-sm">
+                <div class="text-center">
+                    <i class="fas fa-brain text-5xl mb-4 text-yellow-400 animate-bounce"></i>
+                    <h3 class="font-chalk text-3xl tracking-widest mb-2">AI 正在深度阅读...</h3>
+                    <p class="text-slate-300 text-sm">解析教材内容 -> 构思板书结构 -> 开始绘制</p>
+                </div>
+            </div>
+
+            <div id="boardContainer"
+                class="blackboard w-full h-full max-w-5xl max-h-[800px] shadow-2xl overflow-hidden relative p-8">
+                <!-- SVG Filters -->
+                <svg width="0" height="0" class="absolute">
+                    <defs>
+                        <!-- No Filter: Clean Vector Lines -->
+                    </defs>
+                </svg>
+
+                <!-- Dynamic Content Canvas -->
+                <div id="canvas" class="w-full h-full relative font-chalk text-white select-none">
+                    <!-- Placeholder -->
+                    <div
+                        class="absolute inset-0 flex flex-col items-center justify-center opacity-30 text-center pointer-events-none">
+                        <i class="fas fa-chalkboard text-6xl mb-4"></i>
+                        <p class="text-2xl">请上传教材并选择结构</p>
+                    </div>
+                </div>
+
+                <div class="chalk-tray"></div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Config
+        const API_KEY = 'sk-qngxLx5zkb9ZQx2FVklKOjc8bDqp7umDLs0s5dFzIma4VXDc';
+        const API_URL = 'https://api.linapi.net/v1/chat/completions';
+        const MODEL = "gemini-3-pro-preview";
+
+        let selectedType = 'auto'; // Default to auto
+        let currentFileBase64 = null;
+
+        // File Handling
+        const dropZone = document.getElementById('dropZone');
+
+        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('border-indigo-500', 'bg-indigo-50'); });
+        dropZone.addEventListener('dragleave', (e) => { e.preventDefault(); dropZone.classList.remove('border-indigo-500', 'bg-indigo-50'); });
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('border-indigo-500', 'bg-indigo-50');
+            handleFileSelect(e.dataTransfer.files[0]);
+        });
+
+        function handleFileSelect(file) {
+            if (!file) return;
+
+            // UI Update
+            document.getElementById('uploadPlaceholder').classList.add('hidden');
+            document.getElementById('filePreview').classList.remove('hidden');
+            document.getElementById('fileName').innerText = file.name;
+
+            // Read File
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                currentFileBase64 = e.target.result;
+                document.getElementById('previewImg').src = currentFileBase64;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearFile(e) {
+            e.stopPropagation();
+            currentFileBase64 = null;
+            document.getElementById('uploadPlaceholder').classList.remove('hidden');
+            document.getElementById('filePreview').classList.add('hidden');
+            document.getElementById('fileInput').value = '';
+        }
+
+        function selectType(type) {
+            selectedType = type;
+            document.querySelectorAll('.type-btn').forEach(btn => {
+                btn.classList.remove('ring-2', 'ring-indigo-500', 'bg-indigo-50');
+                if (btn.dataset.value === type) {
+                    btn.classList.add('ring-2', 'ring-indigo-500', 'bg-indigo-50');
+                }
+            });
+        }
+
+        async function generateBoard() {
+            if (!currentFileBase64) return alert('请先上传教材或教案图片！');
+
+            // UI Loading
+            const btn = document.getElementById('genBtn');
+            const overlay = document.getElementById('loadingOverlay');
+            const originalText = btn.innerHTML;
+
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> 设计中...';
+            btn.disabled = true;
+            overlay.classList.remove('hidden');
+
+            try {
+                const base64Content = currentFileBase64.split(',')[1];
+
+                // Intelligent Prompt Construction (V6 Content & Style)
+                let structInstruction = "";
+                const styleGuide = `
+                【V6.0 洁癖级排版标准】：
+                1. **高亮配色 (High Contrast Colors)**：
+                   - **重要原则**：背景是深色(#1a3c28)，文字颜色**必须是高亮粉笔色**！
+                   - **严格禁止**：黑色、深红、深蓝、深灰等暗色。
+                   - **推荐色盘**：
+                     - 白色: #FFFFFF (正文/Main)
+                     - 亮黄: #FDE047 (重点/Emphasis/Title)
+                     - 亮粉: #F9A8D4 (次要/Detail)
+                     - 亮蓝: #93C5FD (装饰/Lines)
+                     - 浅灰: #E2E8F0 (注解/Annotation - 必须足够亮)
+
+                2. **零重叠 (Zero Overlap)**：
+                   - 节点之间必须保持至少 X轴20单位，Y轴15单位 的安全距离。
+                   - 如果节点太多，就往两边扩散，利用整个 100x100 的画布！
+
+                3. **矢量风格 (Clean Vector)**：
+                   - 不要手绘感！要像 **Mac 端思维导图** 软件一样干净利落。
+                   - 线条要平滑，不要抖动。
+
+                4. **信息逻辑 (Logic)**：
+                   - \`annotation\` (注解) 必须紧紧跟随在主节点下方或右侧 5个单位处。
+                   - \`emphasis\` (强调框) 必须完全包裹住目标文字，不能 przesunięcie.
+
+                【坐标系统】：
+                - 使用 **相对百分比坐标 (0-100)**。
+                `;
+
+                if (selectedType === 'auto') {
+                    structInstruction = `分析文本逻辑，选择最优结构（思维导图、S型历史长河、多维对比矩阵、鱼骨图）。`;
+                } else if (selectedType === 'mindmap') {
+                    structInstruction = `结构：**中心发散布局**。中心(50,50)。向四周生长。`;
+                } else if (selectedType === 'timeline') {
+                    structInstruction = `结构：**S型蜿蜒河**。起点(10,10) -> (90,10) -> (90,40) -> (10,40) -> ...`;
+                } else if (selectedType === 'comparison') {
+                    structInstruction = `结构：**对比矩阵**。左中右三列布局。`;
+                } else if (selectedType === 'structure') {
+                    structInstruction = `结构：**金字塔**。自上而下。`;
+                }
+
+                const prompt = `
+你是一位 **信息可视化专家**。请设计一个 **绝对整洁、无重叠、逻辑清晰** 的板书。
+
+任务：
+1. **提取信息**：提取 30+ 个节点 (Main + Annotation + Emphasis).
+2. **应用样式**：Clean Vector Style.
+3. **结构设计**：${structInstruction}
+
+请返回严格 JSON 数据（坐标 0-100）：
+{
+  "meta": { "structure_type": "...", "reason": "..." },
+  "title": { "text": "...", "x": 50, "y": 8, "color": "#FDE047", "size": 42 },
+  "nodes": [
+     { "text": "核心概念", "x": 50, "y": 50, "color": "#FFF", "size": 30, "id": "n1", "type": "main" },
+     { "text": "注解内容", "x": 55, "y": 55, "color": "#AAA", "size": 14, "id": "n1_note", "type": "annotation" }
+  ],
+  "lines": [
+     { "from": "n1", "to": "n1_note", "path": "M ...", "color": "#FFF" }
+  ]
+}
+`;
+
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${API_KEY}` },
+                    body: JSON.stringify({
+                        model: MODEL,
+                        messages: [{
+                            role: "user",
+                            content: [
+                                { type: "text", text: prompt },
+                                { type: "image_url", image_url: { url: `data:image/jpeg;base64,${base64Content}` } }
+                            ]
+                        }],
+                        response_format: { type: "json_object" }
+                    })
+                });
+
+                if (!response.ok) {
+                    const errText = await response.text();
+                    throw new Error(`API请求失败 (${response.status}): ${errText}`);
+                }
+
+                const result = await response.json();
+
+                if (!result.choices || !result.choices[0]) {
+                    console.error("API Response:", result);
+                    throw new Error("AI未返回有效结果，请重试");
+                }
+
+                const jsonStr = result.choices[0].message.content.replace(/```json/g, '').replace(/```/g, '');
+                let json = JSON.parse(jsonStr);
+
+                // --- V6 Layout Engine: Collision & Optimization ---
+                try {
+                    // 1. Grid Snap
+                    json = optimizeLayout(json);
+                    // 2. Collision Resolution
+                    json = resolveCollisions(json);
+                } catch (e) { console.warn("Layout optimization skipped", e); }
+                // ----------------------------------------------
+
+                renderBoard(json);
+
+            } catch (err) {
+                alert('生成失败：' + err.message);
+                console.error(err);
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                overlay.classList.add('hidden');
+            }
+        }
+
+        function getStructureName(type) {
+            const map = {
+                mindmap: '中心发散思维导图',
+                timeline: '线性时间轴',
+                comparison: '左右对比表格',
+                structure: '自上而下组织架构'
+            };
+            return map[type] || '思维导图';
+        }
+
+        function optimizeLayout(data) {
+            // 1. Grid Snap (2 unit grid for percent)
+            const gridSize = 2;
+            const snap = (v) => Math.round(v / gridSize) * gridSize;
+
+            // Snap Nodes
+            if (data.nodes) {
+                data.nodes.forEach(node => {
+                    node.x = snap(node.x);
+                    node.y = snap(node.y);
+                });
+
+                // 2. Proximity Alignment
+                const alignThreshold = 3.5;
+                data.nodes.sort((a, b) => a.x - b.x);
+                for (let i = 0; i < data.nodes.length - 1; i++) {
+                    if (Math.abs(data.nodes[i].x - data.nodes[i + 1].x) < alignThreshold) {
+                        data.nodes[i + 1].x = data.nodes[i].x;
+                    }
+                }
+                data.nodes.sort((a, b) => a.y - b.y);
+                for (let i = 0; i < data.nodes.length - 1; i++) {
+                    if (Math.abs(data.nodes[i].y - data.nodes[i + 1].y) < alignThreshold) {
+                        data.nodes[i + 1].y = data.nodes[i].y;
+                    }
+                }
+            }
+
+            if (data.title) {
+                data.title.x = 50;
+                data.title.y = snap(data.title.y);
+            }
+
+            return data;
+        }
+
+        // V6 Collision Resolution Engine
+        function resolveCollisions(data) {
+            if (!data.nodes) return data;
+
+            const iterations = 5;
+            // Approximate dimensions based on 100x100 coord system
+            // Assuming approx 1 unit height per line, width depends on text length
+            const measure = (node) => {
+                const len = node.text.length;
+                const size = node.size || 20;
+                // Heuristic mapping: 20px font roughly 2% of height, text length 
+                const w = (len * size * 0.6) / 10; // Very rough estimate in %
+                const h = (size * 1.5) / 8; // Very rough estimate in %
+                return { x: node.x, y: node.y, w: w, h: h };
+            };
+
+            for (let k = 0; k < iterations; k++) {
+                for (let i = 0; i < data.nodes.length; i++) {
+                    for (let j = i + 1; j < data.nodes.length; j++) {
+                        const n1 = data.nodes[i];
+                        const n2 = data.nodes[j];
+
+                        // Simple repulsion
+                        const dx = n1.x - n2.x;
+                        const dy = n1.y - n2.y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+                        const minDist = 8; // Minimum distance in %
+
+                        if (dist < minDist) {
+                            const angle = Math.atan2(dy, dx);
+                            const push = (minDist - dist) / 2;
+                            const tx = Math.cos(angle) * push;
+                            const ty = Math.sin(angle) * push;
+
+                            n1.x += tx;
+                            n1.y += ty;
+                            n2.x -= tx;
+                            n2.y -= ty;
+                        }
+                    }
+                }
+            }
+            return data;
+        }
+
+        function renderBoard(data) {
+            const canvas = document.getElementById('canvas');
+            canvas.innerHTML = ''; // Clear
+            const W = canvas.clientWidth;
+            const H = canvas.clientHeight;
+
+            // Helper to convert % to px
+            const pct = (p, axis) => (p / 100) * (axis === 'x' ? W : H);
+
+            // Create SVG Layer for lines
+            const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            svg.setAttribute("width", "100%");
+            svg.setAttribute("height", "100%");
+            svg.style.position = "absolute";
+            svg.style.top = "0";
+            svg.style.left = "0";
+            svg.setAttribute("viewBox", "0 0 100 100");
+            svg.setAttribute("preserveAspectRatio", "none");
+            svg.style.zIndex = "1"; // Lines below text
+
+            // Draw Lines
+            if (data.lines) {
+                data.lines.forEach(line => {
+                    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                    path.setAttribute("d", line.path);
+                    path.setAttribute("stroke", line.color || '#FFF');
+                    path.setAttribute("stroke-width", "0.4");
+                    path.setAttribute("fill", "none");
+                    path.setAttribute("class", "chalk-effect");
+                    svg.appendChild(path);
+                });
+            }
+            canvas.appendChild(svg);
+
+            // Draw Title
+            if (data.title) {
+                const title = document.createElement('div');
+                title.innerText = data.title.text;
+                Object.assign(title.style, {
+                    position: 'absolute',
+                    left: pct(data.title.x, 'x') + 'px',
+                    top: pct(data.title.y, 'y') + 'px',
+                    color: data.title.color,
+                    fontSize: (data.title.size || 32) + 'px',
+                    transform: 'translate(-50%, -50%)',
+                    whiteSpace: 'nowrap',
+                    textShadow: '0 0 2px ' + data.title.color,
+                    zIndex: "10",
+                    background: "#1a3c28", // Mask
+                    padding: "4px"
+                });
+                canvas.appendChild(title);
+            }
+
+            // Draw Nodes
+            if (data.nodes) {
+                data.nodes.forEach(node => {
+                    const el = document.createElement('div');
+                    el.innerText = node.text;
+                    const isAnnotation = node.type === 'annotation';
+                    const isEmphasis = node.type === 'emphasis';
+
+                    Object.assign(el.style, {
+                        position: 'absolute',
+                        left: pct(node.x, 'x') + 'px',
+                        top: pct(node.y, 'y') + 'px',
+                        color: node.color,
+                        fontSize: (node.size || (isAnnotation ? 14 : 20)) + 'px',
+                        transform: 'translate(-50%, -50%)',
+                        whiteSpace: 'nowrap',
+                        maxWidth: '30%',
+                        textAlign: 'center',
+                        fontStyle: isAnnotation ? 'italic' : 'normal',
+                        border: isEmphasis ? '2px solid #FDE047' : 'none',
+                        padding: isEmphasis ? '4px 8px' : '2px 4px', // Standard padding
+                        borderRadius: isEmphasis ? '4px' : '2px',
+                        backgroundColor: "#1a3c28", // Mask
+                        zIndex: "10", // Above lines
+                        opacity: isAnnotation ? 0.9 : 1
+                    });
+                    canvas.appendChild(el);
+                });
+            }
+        }
+
+        function exportImage() {
+            alert('即将支持导出图片功能！');
+        }
+    </script>
+</body>
+
+</html>

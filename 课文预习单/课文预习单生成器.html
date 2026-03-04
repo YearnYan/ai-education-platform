@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>K12课文预习单生成器</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            color: white;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .upload-section {
+            padding: 40px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .upload-area {
+            border: 3px dashed #ddd;
+            border-radius: 15px;
+            padding: 60px 40px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .upload-area:hover, .upload-area.dragover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .upload-area h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .upload-area p {
+            color: #888;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+
+        .upload-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .file-preview {
+            margin-top: 20px;
+            display: none;
+        }
+
+        .file-preview.show {
+            display: block;
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 20px;
+            background: #f8f9ff;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .file-info .icon {
+            font-size: 2rem;
+        }
+
+        .file-info .details {
+            flex: 1;
+        }
+
+        .file-info .name {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .file-info .size {
+            font-size: 0.85rem;
+            color: #888;
+        }
+
+        .file-info .remove-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .generate-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .generate-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(17, 153, 142, 0.4);
+        }
+
+        .generate-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .result-section {
+            padding: 40px;
+            display: none;
+        }
+
+        .result-section.show {
+            display: block;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .result-header h2 {
+            color: #333;
+            font-size: 1.5rem;
+        }
+
+        .export-btns {
+            display: flex;
+            gap: 10px;
+        }
+
+        .export-btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .export-btn.copy {
+            background: #667eea;
+            color: white;
+        }
+
+        .export-btn.print {
+            background: #764ba2;
+            color: white;
+        }
+
+        .result-card {
+            background: #f8f9ff;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .result-card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.2rem;
+        }
+
+        .result-card ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .result-card li {
+            padding: 12px 15px;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            color: #444;
+            line-height: 1.6;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .result-card li:last-child {
+            margin-bottom: 0;
+        }
+
+        .question-item {
+            counter-increment: question;
+        }
+
+        .question-item::before {
+            content: counter(question) ". ";
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .loading-overlay.show {
+            display: flex;
+        }
+
+        .loading-content {
+            background: white;
+            padding: 40px 60px;
+            border-radius: 20px;
+            text-align: center;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-content p {
+            color: #333;
+            font-size: 1.1rem;
+        }
+
+        .loading-content .tip {
+            color: #888;
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+
+        .error-message {
+            background: #fff5f5;
+            border: 1px solid #ffcdd2;
+            color: #c62828;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .content-preview {
+            background: #f8f9ff;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .content-preview h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.2rem;
+        }
+
+        .preview-images {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-height: 500px;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .preview-images img {
+            max-width: 100%;
+            max-height: 400px;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border: 1px solid #e0e0e0;
+        }
+
+        .preview-text {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            font-size: 0.95rem;
+            line-height: 1.8;
+            color: #444;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .preview-text::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .preview-text::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+
+        .preview-text::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 4px;
+        }
+
+        .preview-text::-webkit-scrollbar-thumb:hover {
+            background: #a1a1a1;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            header, .upload-section, .export-btns, .content-preview {
+                display: none;
+            }
+            .main-card {
+                box-shadow: none;
+            }
+            .result-section {
+                display: block !important;
+            }
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8rem;
+            }
+            .upload-section, .result-section {
+                padding: 20px;
+            }
+            .result-header {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+</style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 K12课文预习单生成器</h1>
+            <p>上传课文文件，AI自动生成知识点清单、预习问题和自测题</p>
+        </header>
+        <div class="main-card">
+            <div class="upload-section">
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">📄</div>
+                    <h3>拖拽文件到此处或点击上传</h3>
+                    <p>支持格式：图片(JPG/PNG)、PDF、Word文档</p>
+                    <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.pdf,.doc,.docx" hidden>
+                    <button class="upload-btn" onclick="document.getElementById('fileInput').click()">选择文件</button>
+                </div>
+                <div class="file-preview" id="filePreview"></div>
+                <div class="error-message" id="errorMessage"></div>
+                <button class="generate-btn" id="generateBtn" disabled onclick="generatePreviewSheet()">
+                    🚀 生成预习单
+                </button>
+            </div>
+
+            <div class="result-section" id="resultSection">
+                <div class="result-header">
+                    <h2>📋 预习单</h2>
+                    <div class="export-btns">
+                        <button class="export-btn copy" onclick="copyResult()">📋 复制内容</button>
+                        <button class="export-btn print" onclick="window.print()">🖨️ 打印</button>
+                    </div>
+                </div>
+
+                <div class="content-preview" id="contentPreview">
+                    <h3>📖 课文内容预览</h3>
+                    <div id="previewContent"></div>
+                </div>
+
+                <div class="result-card" id="knowledgeCard">
+                    <h3>📚 知识点清单</h3>
+                    <ul id="knowledgeList"></ul>
+                </div>
+
+                <div class="result-card" id="questionsCard">
+                    <h3>❓ 预习问题</h3>
+                    <ul id="questionsList" style="counter-reset: question;"></ul>
+                </div>
+
+                <div class="result-card" id="quizCard">
+                    <h3>✏️ 自测题</h3>
+                    <ul id="quizList"></ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <p>AI正在分析课文内容...</p>
+            <p class="tip">请稍候，这可能需要一些时间</p>
+        </div>
+    </div>
+
+    <script>
+        // API配置
+        const API_URL = 'https://api.linapi.net/v1/chat/completions';
+        const API_KEY = 'sk-mTmMGee98f7ANa2LdRHsrKKRlCiw0P6AOFJfw9AfSvysO3VX';
+        const MODEL = 'gemini-3-pro-preview';
+
+        // 全局变量
+        let currentFile = null;
+        let fileContent = null;
+
+        // DOM元素
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const filePreview = document.getElementById('filePreview');
+        const generateBtn = document.getElementById('generateBtn');
+        const resultSection = document.getElementById('resultSection');
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        const errorMessage = document.getElementById('errorMessage');
+
+        // 拖拽上传
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+
+        uploadArea.addEventListener('click', (e) => {
+            if (e.target === uploadArea || e.target.closest('.upload-area')) {
+                if (!e.target.classList.contains('upload-btn')) {
+                    fileInput.click();
+                }
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        // 处理文件
+        async function handleFile(file) {
+            const validTypes = ['image/jpeg', 'image/png', 'image/jpg', 'application/pdf',
+                              'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+
+            if (!validTypes.some(type => file.type === type || file.name.toLowerCase().endsWith('.doc') || file.name.toLowerCase().endsWith('.docx'))) {
+                showError('不支持的文件格式，请上传图片、PDF或Word文档');
+                return;
+            }
+
+            currentFile = file;
+            hideError();
+
+            // 显示文件预览
+            const fileIcon = getFileIcon(file.type);
+            const fileSize = formatFileSize(file.size);
+
+            filePreview.innerHTML = `
+                <div class="file-info">
+                    <span class="icon">${fileIcon}</span>
+                    <div class="details">
+                        <div class="name">${file.name}</div>
+                        <div class="size">${fileSize}</div>
+                    </div>
+                    <button class="remove-btn" onclick="removeFile()">移除</button>
+                </div>
+            `;
+            filePreview.classList.add('show');
+
+            // 处理文件内容
+            try {
+                fileContent = await processFile(file);
+                generateBtn.disabled = false;
+            } catch (error) {
+                showError('文件处理失败：' + error.message);
+                generateBtn.disabled = true;
+            }
+        }
+
+        // 处理不同类型的文件
+        async function processFile(file) {
+            const fileType = file.type;
+
+            if (fileType.startsWith('image/')) {
+                // 图片转base64
+                return await fileToBase64(file);
+            } else if (fileType === 'application/pdf') {
+                // PDF转图片
+                return await pdfToImages(file);
+            } else if (fileType.includes('word') || file.name.endsWith('.doc') || file.name.endsWith('.docx')) {
+                // Word提取文本
+                return await extractWordText(file);
+            }
+
+            throw new Error('不支持的文件类型');
+        }
+
+        // 文件转Base64
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const base64 = reader.result.split(',')[1];
+                    resolve({
+                        type: 'image',
+                        data: base64,
+                        mimeType: file.type
+                    });
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // PDF转图片
+        async function pdfToImages(file) {
+            const arrayBuffer = await file.arrayBuffer();
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+            const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+            const images = [];
+
+            // 最多处理前5页
+            const maxPages = Math.min(pdf.numPages, 5);
+
+            for (let i = 1; i <= maxPages; i++) {
+                const page = await pdf.getPage(i);
+                const scale = 2;
+                const viewport = page.getViewport({ scale });
+
+                const canvas = document.createElement('canvas');
+                const context = canvas.getContext('2d');
+                canvas.width = viewport.width;
+                canvas.height = viewport.height;
+
+                await page.render({
+                    canvasContext: context,
+                    viewport: viewport
+                }).promise;
+
+                const base64 = canvas.toDataURL('image/png').split(',')[1];
+                images.push(base64);
+            }
+
+            return {
+                type: 'images',
+                data: images,
+                mimeType: 'image/png'
+            };
+        }
+
+        // 提取Word文本
+        async function extractWordText(file) {
+            const arrayBuffer = await file.arrayBuffer();
+            const result = await mammoth.extractRawText({ arrayBuffer });
+            return {
+                type: 'text',
+                data: result.value
+            };
+        }
+
+        // 生成预习单
+        async function generatePreviewSheet() {
+            if (!fileContent) {
+                showError('请先上传文件');
+                return;
+            }
+
+            showLoading();
+            hideError();
+
+            try {
+                const messages = buildMessages(fileContent);
+                const response = await callAPI(messages);
+                const result = parseResult(response);
+                displayResult(result);
+            } catch (error) {
+                showError('生成失败：' + error.message);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // 构建API消息
+        function buildMessages(content) {
+            const systemPrompt = `你是一位经验丰富的K12教育专家，擅长分析课文内容并生成高质量的预习材料。
+请根据提供的课文内容，生成以下三部分内容：
+
+1. 知识点清单（5-8个核心知识点）
+2. 预习问题（4-6个引导性问题，帮助学生理解课文）
+3. 自测题（3-5道选择题或填空题，检验预习效果）
+
+请严格按照以下JSON格式输出：
+{
+    "knowledge": ["知识点1", "知识点2", ...],
+    "questions": ["问题1", "问题2", ...],
+    "quiz": ["题目1", "题目2", ...]
+}
+
+注意：
+- 知识点要简洁明了，突出重点
+- 预习问题要有启发性，引导学生思考
+- 自测题要难度适中，覆盖主要知识点
+- 只输出JSON，不要有其他内容`;
+
+            if (content.type === 'image') {
+                return [
+                    { role: 'system', content: systemPrompt },
+                    {
+                        role: 'user',
+                        content: [
+                            {
+                                type: 'image_url',
+                                image_url: {
+                                    url: `data:${content.mimeType};base64,${content.data}`
+                                }
+                            },
+                            {
+                                type: 'text',
+                                text: '请分析这张课文图片，生成预习单。'
+                            }
+                        ]
+                    }
+                ];
+            } else if (content.type === 'images') {
+                const imageContents = content.data.map(img => ({
+                    type: 'image_url',
+                    image_url: {
+                        url: `data:${content.mimeType};base64,${img}`
+                    }
+                }));
+                imageContents.push({
+                    type: 'text',
+                    text: '请分析这些课文页面图片，生成预习单。'
+                });
+
+                return [
+                    { role: 'system', content: systemPrompt },
+                    { role: 'user', content: imageContents }
+                ];
+            } else {
+                return [
+                    { role: 'system', content: systemPrompt },
+                    {
+                        role: 'user',
+                        content: `请分析以下课文内容，生成预习单：\n\n${content.data}`
+                    }
+                ];
+            }
+        }
+
+        // 调用API
+        async function callAPI(messages) {
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${API_KEY}`
+                },
+                body: JSON.stringify({
+                    model: MODEL,
+                    messages: messages,
+                    temperature: 0.7,
+                    max_tokens: 4096
+                })
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({}));
+                throw new Error(errorData.error?.message || `API请求失败 (${response.status})`);
+            }
+
+            const data = await response.json();
+            return data.choices[0].message.content;
+        }
+
+        // 解析结果
+        function parseResult(response) {
+            // 尝试提取JSON
+            let jsonStr = response;
+
+            // 如果响应包含markdown代码块，提取其中的JSON
+            const jsonMatch = response.match(/```(?:json)?\s*([\s\S]*?)```/);
+            if (jsonMatch) {
+                jsonStr = jsonMatch[1].trim();
+            }
+
+            try {
+                return JSON.parse(jsonStr);
+            } catch (e) {
+                // 如果解析失败，尝试手动提取
+                console.error('JSON解析失败，尝试手动提取', e);
+                return {
+                    knowledge: ['解析失败，请重试'],
+                    questions: ['解析失败，请重试'],
+                    quiz: ['解析失败，请重试']
+                };
+            }
+        }
+
+        // 显示结果
+        function displayResult(result) {
+            const knowledgeList = document.getElementById('knowledgeList');
+            const questionsList = document.getElementById('questionsList');
+            const quizList = document.getElementById('quizList');
+            const previewContent = document.getElementById('previewContent');
+
+            // 显示课文预览
+            displayContentPreview(previewContent);
+
+            knowledgeList.innerHTML = result.knowledge.map(item =>
+                `<li>📌 ${item}</li>`
+            ).join('');
+
+            questionsList.innerHTML = result.questions.map(item =>
+                `<li class="question-item">${item}</li>`
+            ).join('');
+
+            quizList.innerHTML = result.quiz.map((item, index) =>
+                `<li>📝 ${item}</li>`
+            ).join('');
+
+            resultSection.classList.add('show');
+            resultSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // 显示课文内容预览
+        function displayContentPreview(container) {
+            if (!fileContent) return;
+
+            if (fileContent.type === 'image') {
+                // 单张图片
+                container.innerHTML = `
+                    <div class="preview-images">
+                        <img src="data:${fileContent.mimeType};base64,${fileContent.data}" alt="课文图片">
+                    </div>
+                `;
+            } else if (fileContent.type === 'images') {
+                // 多张图片（PDF转换）
+                const imagesHtml = fileContent.data.map((img, index) =>
+                    `<img src="data:${fileContent.mimeType};base64,${img}" alt="课文第${index + 1}页">`
+                ).join('');
+                container.innerHTML = `<div class="preview-images">${imagesHtml}</div>`;
+            } else if (fileContent.type === 'text') {
+                // 文本内容（Word文档）
+                container.innerHTML = `<div class="preview-text">${escapeHtml(fileContent.data)}</div>`;
+            }
+        }
+
+        // HTML转义
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // 复制结果
+        function copyResult() {
+            const knowledge = Array.from(document.querySelectorAll('#knowledgeList li'))
+                .map(li => li.textContent).join('\n');
+            const questions = Array.from(document.querySelectorAll('#questionsList li'))
+                .map((li, i) => `${i + 1}. ${li.textContent}`).join('\n');
+            const quiz = Array.from(document.querySelectorAll('#quizList li'))
+                .map(li => li.textContent).join('\n');
+
+            const text = `【知识点清单】\n${knowledge}\n\n【预习问题】\n${questions}\n\n【自测题】\n${quiz}`;
+
+            navigator.clipboard.writeText(text).then(() => {
+                alert('已复制到剪贴板！');
+            }).catch(() => {
+                // 降级方案
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                alert('已复制到剪贴板！');
+            });
+        }
+
+        // 移除文件
+        function removeFile() {
+            currentFile = null;
+            fileContent = null;
+            filePreview.classList.remove('show');
+            filePreview.innerHTML = '';
+            generateBtn.disabled = true;
+            fileInput.value = '';
+            resultSection.classList.remove('show');
+        }
+
+        // 工具函数
+        function getFileIcon(type) {
+            if (type.startsWith('image/')) return '🖼️';
+            if (type === 'application/pdf') return '📕';
+            if (type.includes('word')) return '📘';
+            return '📄';
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+        }
+
+        function showLoading() {
+            loadingOverlay.classList.add('show');
+        }
+
+        function hideLoading() {
+            loadingOverlay.classList.remove('show');
+        }
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.classList.add('show');
+        }
+
+        function hideError() {
+            errorMessage.classList.remove('show');
+        }
+    </script>
+</body>
+</html>

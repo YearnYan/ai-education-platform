@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>试卷变课件 - 试卷秒变讲评课件</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon"></div>
+                <span class="logo-text">试卷变课件</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h1 class="hero-title">试卷秒变讲评课件</h1>
+        <p class="hero-subtitle">上传试卷图片/PDF/Word，AI智能识别题目，一键生成高质量PPT讲评课件</p>
+
+        <div class="upload-area" id="uploadArea">
+            <i data-lucide="cloud-upload" class="upload-icon"></i>
+            <p class="upload-title">拖拽文件到此处，或点击上传</p>
+            <p class="upload-hint">支持 JPG、PNG、PDF、DOCX 格式，单个文件最大 20MB</p>
+            <div class="upload-buttons">
+                <label class="upload-btn primary">
+                    <i data-lucide="folder-open"></i>
+                    <span>选择文件</span>
+                    <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.pdf,.docx" hidden>
+                </label>
+                <button class="upload-btn secondary" id="cameraBtn">
+                    <i data-lucide="camera"></i>
+                    <span>拍照上传</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Processing Status -->
+        <div class="processing-status" id="processingStatus" style="display: none;">
+            <div class="processing-spinner"></div>
+            <p class="processing-text">AI正在识别试卷内容...</p>
+        </div>
+    </section>
+
+    <!-- Preview Section -->
+    <section class="preview-section" id="previewSection" style="display: none;">
+        <div class="preview-header">
+            <span class="preview-badge">实时预览</span>
+            <h2 class="preview-title">生成的PPT课件预览</h2>
+            <p class="preview-subtitle">每道题一张PPT，全面讲解，信息密度高</p>
+        </div>
+
+        <div class="preview-container">
+            <!-- Slide Navigation -->
+            <div class="slide-nav">
+                <p class="slide-nav-title">课件目录</p>
+                <div class="slide-nav-list" id="slideNavList">
+                    <!-- Dynamic slide navigation items -->
+                </div>
+            </div>
+
+            <!-- Slide Preview -->
+            <div class="slide-preview" id="slidePreview">
+                <!-- Dynamic slide content -->
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <button class="action-btn primary" id="downloadBtn">
+                <i data-lucide="download"></i>
+                <span>下载PPT课件</span>
+            </button>
+            <button class="action-btn secondary" id="fullscreenBtn">
+                <i data-lucide="maximize"></i>
+                <span>全屏预览</span>
+            </button>
+            <span class="slide-count" id="slideCount">共 0 张课件</span>
+        </div>
+    </section>
+
+    <!-- Steps Section -->
+    <section class="steps-section" id="steps">
+        <div class="steps-header">
+            <span class="steps-badge">使用流程</span>
+            <h2 class="steps-title">三步完成课件制作</h2>
+        </div>
+
+        <div class="steps-grid">
+            <div class="step-card">
+                <div class="step-num teal">1</div>
+                <h3 class="step-title">上传试卷</h3>
+                <p class="step-desc">拖拽或点击上传试卷图片、PDF或Word文档</p>
+            </div>
+            <div class="step-card">
+                <div class="step-num orange">2</div>
+                <h3 class="step-title">AI智能处理</h3>
+                <p class="step-desc">系统自动识别题目并生成详细的讲解内容</p>
+            </div>
+            <div class="step-card">
+                <div class="step-num teal">3</div>
+                <h3 class="step-title">预览下载</h3>
+                <p class="step-desc">在线预览PPT课件，满意后一键下载使用</p>
+            </div>
+        </div>
+    </section>
+
+    <script src="app.js"></script>
+</body>
+</html>

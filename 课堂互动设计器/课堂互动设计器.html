@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>课堂互动设计器 - AI智能活动生成</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            --bg-dark: #1a1a2e;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --card-border: rgba(102, 126, 234, 0.3);
+            --text-dark: #1a1a2e;
+            --text-gray: #64748b;
+            --accent-purple: #764ba2;
+            --accent-pink: #f093fb;
+            --accent-blue: #667eea;
+            --accent-green: #10b981;
+            --accent-orange: #f59e0b;
+            --accent-red: #ef4444;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            color: var(--text-dark);
+        }
+
+        /* 头部 */
+        .header {
+            padding: 25px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            width: 56px;
+            height: 56px;
+            background: white;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .logo h1 {
+            font-size: 1.6rem;
+            color: white;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .logo p {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 30px;
+        }
+
+        .stat-item {
+            text-align: center;
+            color: white;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+
+        /* 主布局 */
+        .main-container {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            min-height: calc(100vh - 107px);
+        }
+
+        /* 左侧控制 */
+        .control-panel {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            overflow-y: auto;
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .panel-section {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .section-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--accent-purple);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* 表单 */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-gray);
+            margin-bottom: 8px;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 14px 16px;
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            color: var(--text-dark);
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--accent-purple);
+            box-shadow: 0 0 0 4px rgba(118, 75, 162, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        /* 活动类型选择 */
+        .activity-types {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .type-card {
+            padding: 12px;
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .type-card:hover {
+            border-color: var(--accent-purple);
+            transform: translateY(-2px);
+        }
+
+        .type-card.active {
+            border-color: var(--accent-purple);
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+        }
+
+        .type-icon {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .type-name {
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        /* 按钮 */
+        .btn-generate {
+            width: 100%;
+            padding: 18px;
+            background: var(--bg-gradient);
+            border: none;
+            border-radius: 14px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-generate:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.5);
+        }
+
+
+        /* 右侧结果 */
+        .result-panel {
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .result-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: white;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        /* 活动卡片 */
+        .activities-grid {
+            display: grid;
+            gap: 20px;
+        }
+
+        .activity-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s;
+        }
+
+        .activity-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+        }
+
+        .card-header {
+            padding: 20px 25px;
+            background: var(--bg-gradient);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .activity-title {
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .activity-badge {
+            padding: 5px 12px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: white;
+        }
+
+        .card-body {
+            padding: 25px;
+        }
+
+        .activity-section {
+            margin-bottom: 20px;
+        }
+
+        .activity-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .section-label {
+            font-size: 0.8rem;
+            color: var(--text-gray);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .section-content {
+            font-size: 0.95rem;
+            line-height: 1.8;
+            color: var(--text-dark);
+        }
+
+        .section-content ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .section-content li {
+            padding: 6px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .section-content li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--accent-green);
+            font-weight: bold;
+        }
+
+        /* 标签 */
+        .tag-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .tag {
+            padding: 6px 12px;
+            background: #f1f5f9;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: var(--text-gray);
+        }
+
+        .tag.time {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .tag.difficulty {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .tag.type {
+            background: #f3e8ff;
+            color: #7c3aed;
+        }
+
+        /* 复制按钮 */
+        .copy-btn {
+            padding: 10px 20px;
+            background: var(--bg-gradient);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* 空状态 */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 400px;
+            text-align: center;
+            background: var(--card-bg);
+            border-radius: 20px;
+        }
+
+        .empty-icon {
+            font-size: 100px;
+            margin-bottom: 20px;
+        }
+
+        .empty-text {
+            font-size: 1.3rem;
+            color: var(--text-gray);
+            margin-bottom: 10px;
+        }
+
+        .empty-hint {
+            font-size: 0.95rem;
+            color: var(--text-gray);
+            opacity: 0.7;
+        }
+
+        /* 加载 */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(26, 26, 46, 0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 1000;
+        }
+
+        .loading-animation {
+            width: 100px;
+            height: 100px;
+            position: relative;
+        }
+
+        .loading-animation::before {
+            content: '🎮';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 50px;
+            animation: bounce 1s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+            }
+
+            50% {
+                transform: translate(-50%, -60%) scale(1.1);
+            }
+        }
+
+        .loading-text {
+            margin-top: 20px;
+            font-size: 1.3rem;
+            color: white;
+        }
+
+        .loading-sub {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <div class="logo">
+            <div class="logo-icon">🎮</div>
+            <div>
+                <h1>课堂互动设计器</h1>
+                <p>AI智能活动生成 · 让课堂活起来</p>
+            </div>
+        </div>
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-value" id="totalGenerated">0</div>
+                <div class="stat-label">已生成活动</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="timeSaved">0</div>
+                <div class="stat-label">节省分钟</div>
+            </div>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <!-- 左侧控制 -->
+        <div class="control-panel">
+            <div class="panel-section">
+                <div class="section-title">📚 课程信息</div>
+                <div class="form-group">
+                    <label>学科</label>
+                    <select id="subject">
+                        <optgroup label="小学">
+                            <option value="小学语文">小学语文</option>
+                            <option value="小学数学" selected>小学数学</option>
+                            <option value="小学英语">小学英语</option>
+                            <option value="小学科学">小学科学</option>
+                        </optgroup>
+                        <optgroup label="初中">
+                            <option value="初中语文">初中语文</option>
+                            <option value="初中数学">初中数学</option>
+                            <option value="初中英语">初中英语</option>
+                            <option value="初中物理">初中物理</option>
+                            <option value="初中化学">初中化学</option>
+                            <option value="初中生物">初中生物</option>
+                            <option value="初中历史">初中历史</option>
+                            <option value="初中地理">初中地理</option>
+                        </optgroup>
+                        <optgroup label="高中">
+                            <option value="高中语文">高中语文</option>
+                            <option value="高中数学">高中数学</option>
+                            <option value="高中英语">高中英语</option>
+                            <option value="高中物理">高中物理</option>
+                            <option value="高中化学">高中化学</option>
+                            <option value="高中生物">高中生物</option>
+                        </optgroup>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>课题/知识点</label>
+                    <input type="text" id="topic" placeholder="如：乘法口诀、光合作用等">
+                </div>
+                <div class="form-group">
+                    <label>教学目标（可选）</label>
+                    <textarea id="objective" placeholder="希望通过活动达成什么目标..."></textarea>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <div class="section-title">🎯 活动类型</div>
+                <div class="activity-types" id="activityTypes">
+                    <div class="type-card active" data-type="游戏竞赛">
+                        <div class="type-icon">🎮</div>
+                        <div class="type-name">游戏竞赛</div>
+                    </div>
+                    <div class="type-card" data-type="小组合作">
+                        <div class="type-icon">👥</div>
+                        <div class="type-name">小组合作</div>
+                    </div>
+                    <div class="type-card" data-type="角色扮演">
+                        <div class="type-icon">🎭</div>
+                        <div class="type-name">角色扮演</div>
+                    </div>
+                    <div class="type-card" data-type="抢答挑战">
+                        <div class="type-icon">🔔</div>
+                        <div class="type-name">抢答挑战</div>
+                    </div>
+                    <div class="type-card" data-type="动手操作">
+                        <div class="type-icon">✋</div>
+                        <div class="type-name">动手操作</div>
+                    </div>
+                    <div class="type-card" data-type="思维导图">
+                        <div class="type-icon">🧠</div>
+                        <div class="type-name">思维导图</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <div class="section-title">⏱️ 活动时长</div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <select id="duration">
+                        <option value="3分钟">3分钟（快速热身）</option>
+                        <option value="5分钟" selected>5分钟（课中穿插）</option>
+                        <option value="10分钟">10分钟（深度互动）</option>
+                        <option value="15分钟">15分钟（综合活动）</option>
+                    </select>
+                </div>
+            </div>
+
+            <button class="btn-generate" id="generateBtn">
+                <span>✨</span> 生成互动活动
+            </button>
+
+
+        </div>
+
+        <!-- 右侧结果 -->
+        <div class="result-panel">
+            <div class="result-header">
+                <div class="result-title">🎉 活动方案</div>
+            </div>
+
+            <div id="resultContent">
+                <div class="empty-state">
+                    <div class="empty-icon">🎮</div>
+                    <div class="empty-text">输入课题，AI设计趣味活动</div>
+                    <div class="empty-hint">游戏竞赛、小组合作、角色扮演，让学生爱上课堂</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 加载 -->
+    <div class="loading-overlay" id="loading">
+        <div class="loading-animation"></div>
+        <div class="loading-text">AI正在设计互动活动...</div>
+        <div class="loading-sub" id="loadingSub">创意构思中</div>
+    </div>
+
+    <script>
+        const API_CONFIG = {
+            baseURL: 'https://api.linapi.net/v1/chat/completions',
+            apiKey: 'sk-qngxLx5zkb9ZQx2FVklKOjc8bDqp7umDLs0s5dFzIma4VXDc',
+            model: 'gemini-3-pro-preview'
+        };
+
+        let selectedTypes = ['游戏竞赛'];
+        let totalGenerated = 0;
+        let timeSaved = 0;
+
+
+        // 活动类型选择
+        document.querySelectorAll('.type-card').forEach(card => {
+            card.addEventListener('click', () => {
+                card.classList.toggle('active');
+                const type = card.dataset.type;
+                if (card.classList.contains('active')) {
+                    if (!selectedTypes.includes(type)) {
+                        selectedTypes.push(type);
+                    }
+                } else {
+                    selectedTypes = selectedTypes.filter(t => t !== type);
+                }
+            });
+        });
+
+        // 生成按钮
+        document.getElementById('generateBtn').addEventListener('click', () => generate());
+
+        async function generate() {
+            const loading = document.getElementById('loading');
+            loading.style.display = 'flex';
+
+            const subject = document.getElementById('subject').value;
+            const topic = document.getElementById('topic').value;
+            const objective = document.getElementById('objective').value;
+            const duration = document.getElementById('duration').value;
+
+            if (!topic) {
+                loading.style.display = 'none';
+                alert('请输入课题/知识点');
+                return;
+            }
+
+            document.getElementById('loadingSub').textContent = `为"${topic}"设计互动活动...`;
+
+            try {
+                const prompt = `你是一位经验丰富的优秀教师，擅长设计课堂互动活动。请根据以下信息设计3个课堂互动活动：
+
+学科：${subject}
+课题/知识点：${topic}
+教学目标：${objective || '巩固知识，激发兴趣'}
+活动类型偏好：${selectedTypes.join('、') || '不限'}
+活动时长：${duration}
+
+请返回JSON格式：
+{
+  "activities": [
+    {
+      "name": "活动名称（要有趣、朗朗上口）",
+      "type": "活动类型",
+      "icon": "合适的emoji",
+      "duration": "预计时长",
+      "difficulty": "简单/中等/较难",
+      "description": "活动简介（100字左右）",
+      "steps": ["步骤1", "步骤2", "步骤3"...],
+      "materials": ["所需材料1", "材料2"],
+      "tips": "实施小贴士"
+    }
+  ]
+}
+
+要求：
+1. 活动要有趣、可操作、适合课堂
+2. 步骤要清晰、具体，老师拿来就能用
+3. 尽量不需要复杂材料
+4. 符合学科特点和年级水平`;
+
+                const response = await fetch(API_CONFIG.baseURL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${API_CONFIG.apiKey}`
+                    },
+                    body: JSON.stringify({
+                        model: API_CONFIG.model,
+                        messages: [{ role: 'user', content: prompt }],
+                        temperature: 0.8
+                    })
+                });
+
+                const resJson = await response.json();
+                const content = resJson.choices[0].message.content;
+                const jsonMatch = content.match(/\{[\s\S]*\}/);
+
+                if (jsonMatch) {
+                    const data = JSON.parse(jsonMatch[0]);
+                    data.topic = topic;
+                    data.subject = subject;
+                    renderActivities(data);
+                    totalGenerated += data.activities.length;
+                    timeSaved += data.activities.length * 5;
+                } else {
+                    throw new Error('解析失败');
+                }
+
+                document.getElementById('totalGenerated').textContent = totalGenerated;
+                document.getElementById('timeSaved').textContent = timeSaved;
+            } catch (e) {
+                console.error(e);
+                alert('生成失败，请重试');
+            }
+
+            loading.style.display = 'none';
+        }
+
+        function renderActivities(data) {
+            const container = document.getElementById('resultContent');
+            container.innerHTML = `
+                <div style="margin-bottom: 20px; padding: 15px 20px; background: rgba(255,255,255,0.9); border-radius: 12px; display: flex; align-items: center; gap: 10px;">
+                    <span style="font-size: 24px;">📚</span>
+                    <span style="font-weight: 600;">${data.subject} · ${data.topic}</span>
+                    <span style="margin-left: auto; color: var(--text-gray); font-size: 0.9rem;">共 ${data.activities.length} 个活动方案</span>
+                </div>
+                <div class="activities-grid">
+                    ${data.activities.map((activity, index) => `
+                        <div class="activity-card">
+                            <div class="card-header">
+                                <div class="activity-title">
+                                    <span style="font-size: 28px;">${activity.icon}</span>
+                                    ${activity.name}
+                                </div>
+                                <div class="activity-badge">${activity.type}</div>
+                            </div>
+                            <div class="card-body">
+                                <div class="tag-row" style="margin-bottom: 15px;">
+                                    <span class="tag time">⏱️ ${activity.duration}</span>
+                                    <span class="tag difficulty">📊 ${activity.difficulty}</span>
+                                    <span class="tag type">${activity.type}</span>
+                                </div>
+                                
+                                <div class="activity-section">
+                                    <div class="section-label">📝 活动说明</div>
+                                    <div class="section-content">${activity.description}</div>
+                                </div>
+                                
+                                <div class="activity-section">
+                                    <div class="section-label">📋 实施步骤</div>
+                                    <div class="section-content">
+                                        <ul>
+                                            ${activity.steps.map(step => `<li>${step}</li>`).join('')}
+                                        </ul>
+                                    </div>
+                                </div>
+                                
+                                <div class="activity-section">
+                                    <div class="section-label">🧰 所需材料</div>
+                                    <div class="section-content">
+                                        <div class="tag-row">
+                                            ${activity.materials.map(m => `<span class="tag">${m}</span>`).join('')}
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="activity-section">
+                                    <div class="section-label">💡 实施小贴士</div>
+                                    <div class="section-content">${activity.tips}</div>
+                                </div>
+                                
+                                <div style="margin-top: 20px; display: flex; gap: 10px;">
+                                    <button class="copy-btn" onclick="copyActivity(${index})">📋 复制方案</button>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            window.currentActivities = data.activities;
+        }
+
+        function copyActivity(index) {
+            const activity = window.currentActivities[index];
+            const text = `【${activity.name}】
+类型：${activity.type}
+时长：${activity.duration}
+难度：${activity.difficulty}
+
+📝 活动说明：
+${activity.description}
+
+📋 实施步骤：
+${activity.steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}
+
+🧰 所需材料：${activity.materials.join('、')}
+
+💡 小贴士：${activity.tips}`;
+
+            navigator.clipboard.writeText(text).then(() => {
+                alert('已复制到剪贴板！');
+            });
+        }
+    </script>
+</body>
+
+</html>

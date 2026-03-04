@@ -1,0 +1,1863 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>课件大师 - AI智能PPT生成器</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg-dark: #0f0f1a;
+            --bg-card: rgba(30, 30, 50, 0.8);
+            --bg-slide: #ffffff;
+            --border: rgba(255, 255, 255, 0.1);
+            --text-white: #ffffff;
+            --text-gray: #9ca3af;
+            --accent-orange: #ff6b35;
+            --accent-purple: #8b5cf6;
+            --accent-blue: #3b82f6;
+            --accent-green: #10b981;
+            --accent-pink: #ec4899;
+            --gradient-main: linear-gradient(135deg, #ff6b35 0%, #8b5cf6 50%, #3b82f6 100%);
+            --glow: 0 0 40px rgba(255, 107, 53, 0.3);
+        }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-white);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* 背景动效 */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            background:
+                radial-gradient(circle at 20% 80%, rgba(255, 107, 53, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(59, 130, 246, 0.05) 0%, transparent 50%);
+        }
+
+        /* 头部 */
+        .header {
+            position: relative;
+            z-index: 1;
+            padding: 20px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            width: 56px;
+            height: 56px;
+            background: var(--gradient-main);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            box-shadow: var(--glow);
+        }
+
+        .logo h1 {
+            font-size: 1.6rem;
+            background: var(--gradient-main);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo p {
+            font-size: 0.9rem;
+            color: var(--text-gray);
+        }
+
+        /* 主布局 */
+        .main-container {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            min-height: calc(100vh - 97px);
+        }
+
+        /* 左侧控制面板 */
+        .control-panel {
+            background: var(--bg-card);
+            border-right: 1px solid var(--border);
+            padding: 25px;
+            overflow-y: auto;
+            backdrop-filter: blur(10px);
+        }
+
+        .panel-section {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .section-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--gradient-main);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* 表单 */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-gray);
+            margin-bottom: 8px;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-white);
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--accent-orange);
+            box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
+        }
+
+        .form-group select option {
+            background: #1a1a2e;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* 幻灯片数量滑块 */
+        .slide-count {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .slide-count input[type="range"] {
+            flex: 1;
+            -webkit-appearance: none;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            border: none;
+            padding: 0;
+        }
+
+        .slide-count input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            background: var(--gradient-main);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: var(--glow);
+        }
+
+        .slide-count-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent-orange);
+            min-width: 50px;
+            text-align: center;
+        }
+
+        /* 按钮 */
+        .btn-generate {
+            width: 100%;
+            padding: 18px;
+            background: var(--gradient-main);
+            border: none;
+            border-radius: 14px;
+            color: white;
+            font-size: 1.15rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .btn-generate:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--glow);
+        }
+
+        .btn-demo {
+            width: 100%;
+            padding: 14px;
+            background: transparent;
+            border: 2px dashed var(--accent-purple);
+            border-radius: 14px;
+            color: var(--accent-purple);
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-demo:hover {
+            background: rgba(139, 92, 246, 0.1);
+        }
+
+        /* 右侧预览区 */
+        .preview-panel {
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .preview-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .preview-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-action {
+            padding: 12px 24px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-gray);
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-action:hover {
+            border-color: var(--accent-orange);
+            color: var(--accent-orange);
+        }
+
+        .btn-action.primary {
+            background: var(--gradient-main);
+            border: none;
+            color: white;
+        }
+
+        /* 幻灯片预览 */
+        .slides-container {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .slide-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 20px;
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .slide-preview {
+            aspect-ratio: 16/9;
+            background: var(--bg-slide);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .slide-content {
+            width: 100%;
+            height: 100%;
+            padding: 20px 28px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-sizing: border-box;
+        }
+
+        .slide-number {
+            position: absolute;
+            bottom: 10px;
+            right: 15px;
+            font-size: 12px;
+            color: #999;
+        }
+
+        .slide-title-text {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin-bottom: 12px;
+            border-bottom: 3px solid var(--accent-orange);
+            padding-bottom: 6px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .slide-body {
+            flex: 1;
+            font-size: 1.05rem;
+            color: #333;
+            line-height: 1.65;
+            overflow: hidden;
+            padding-right: 5px;
+        }
+
+        .slide-body ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .slide-body li {
+            padding: 4px 0;
+            padding-left: 24px;
+            position: relative;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .slide-body li::before {
+            content: '▸';
+            position: absolute;
+            left: 0;
+            color: var(--accent-orange);
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        /* 带插图的幻灯片布局 - 图片占更大空间 */
+        .slide-with-illustration {
+            display: grid;
+            grid-template-columns: 1.1fr 1fr;
+            gap: 15px;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .slide-text-area {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            min-width: 0;
+        }
+
+        .slide-illustration {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 5px;
+            overflow: hidden;
+            min-width: 0;
+        }
+
+        .slide-illustration svg {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+        }
+
+        .slide-illustration img {
+            max-width: 100%;
+            max-height: 100%;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 封面幻灯片 */
+        .slide-cover .slide-content {
+            background: var(--gradient-main);
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .slide-cover .slide-title-text {
+            color: white;
+            border: none;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            max-width: 100%;
+        }
+
+        .slide-cover .slide-subtitle {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.3rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 100%;
+        }
+
+        .cover-illustration {
+            margin: 15px 0;
+            max-width: 100%;
+            max-height: 220px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .cover-illustration svg {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+        }
+
+        /* 幻灯片详情 */
+        .slide-details {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .detail-card {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 15px;
+            border: 1px solid var(--border);
+        }
+
+        .detail-title {
+            font-size: 0.8rem;
+            color: var(--text-gray);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .detail-content {
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: var(--text-white);
+        }
+
+        .copy-btn {
+            margin-top: 10px;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-gray);
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            border-color: var(--accent-green);
+            color: var(--accent-green);
+        }
+
+        /* 空状态 */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 500px;
+            text-align: center;
+        }
+
+        .empty-icon {
+            font-size: 120px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-text {
+            font-size: 1.4rem;
+            color: var(--text-gray);
+            margin-bottom: 10px;
+        }
+
+        .empty-hint {
+            font-size: 1rem;
+            color: var(--text-gray);
+            opacity: 0.7;
+        }
+
+        /* 文件上传区域 */
+        .upload-zone {
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: rgba(255, 255, 255, 0.02);
+            margin-bottom: 15px;
+        }
+
+        .upload-zone:hover,
+        .upload-zone.dragover {
+            border-color: var(--accent-orange);
+            background: rgba(255, 107, 53, 0.05);
+        }
+
+        .upload-zone-icon {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .upload-zone-text {
+            font-size: 0.95rem;
+            color: var(--text-white);
+            margin-bottom: 8px;
+        }
+
+        .upload-zone-hint {
+            font-size: 0.8rem;
+            color: var(--text-gray);
+        }
+
+        .upload-zone-formats {
+            font-size: 0.75rem;
+            color: var(--accent-purple);
+            margin-top: 8px;
+        }
+
+        .file-list {
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 10px;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+        }
+
+        .file-item-icon {
+            font-size: 20px;
+        }
+
+        .file-item-name {
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            color: var(--text-white);
+        }
+
+        .file-item-size {
+            font-size: 0.75rem;
+            color: var(--text-gray);
+        }
+
+        .file-item-remove {
+            background: none;
+            border: none;
+            color: var(--text-gray);
+            cursor: pointer;
+            font-size: 16px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .file-item-remove:hover {
+            color: #ef4444;
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .upload-warning {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 0.8rem;
+            color: #fbbf24;
+            margin-top: 10px;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .upload-warning-icon {
+            font-size: 16px;
+        }
+
+        /* 加载 */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 15, 26, 0.98);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 1000;
+        }
+
+        .loading-animation {
+            width: 120px;
+            height: 120px;
+            position: relative;
+        }
+
+        .loading-animation::before {
+            content: '📊';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 50px;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        .loading-ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 4px solid transparent;
+            border-top-color: var(--accent-orange);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        .loading-ring:nth-child(2) {
+            width: 90%;
+            height: 90%;
+            top: 5%;
+            left: 5%;
+            border-top-color: var(--accent-purple);
+            animation-duration: 1.5s;
+            animation-direction: reverse;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+            }
+
+            50% {
+                transform: translate(-50%, -50%) scale(1.1);
+            }
+        }
+
+        .loading-text {
+            margin-top: 30px;
+            font-size: 1.3rem;
+            background: var(--gradient-main);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .loading-progress {
+            margin-top: 15px;
+            width: 300px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .loading-bar {
+            height: 100%;
+            background: var(--gradient-main);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .loading-step {
+            margin-top: 12px;
+            font-size: 0.9rem;
+            color: var(--text-gray);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-animation"></div>
+
+    <header class="header">
+        <div class="logo">
+            <div class="logo-icon">📊</div>
+            <div>
+                <h1>课件大师</h1>
+                <p>AI智能PPT课件生成器</p>
+            </div>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <!-- 左侧控制 -->
+        <div class="control-panel">
+            <div class="panel-section">
+                <div class="section-title">📚 课程信息</div>
+                <div class="form-group">
+                    <label>学科</label>
+                    <select id="subject">
+                        <optgroup label="小学">
+                            <option value="小学语文">小学语文</option>
+                            <option value="小学数学" selected>小学数学</option>
+                            <option value="小学英语">小学英语</option>
+                            <option value="小学科学">小学科学</option>
+                        </optgroup>
+                        <optgroup label="初中">
+                            <option value="初中语文">初中语文</option>
+                            <option value="初中数学">初中数学</option>
+                            <option value="初中英语">初中英语</option>
+                            <option value="初中物理">初中物理</option>
+                            <option value="初中化学">初中化学</option>
+                            <option value="初中生物">初中生物</option>
+                            <option value="初中历史">初中历史</option>
+                            <option value="初中地理">初中地理</option>
+                        </optgroup>
+                        <optgroup label="高中">
+                            <option value="高中语文">高中语文</option>
+                            <option value="高中数学">高中数学</option>
+                            <option value="高中英语">高中英语</option>
+                            <option value="高中物理">高中物理</option>
+                            <option value="高中化学">高中化学</option>
+                            <option value="高中生物">高中生物</option>
+                            <option value="高中历史">高中历史</option>
+                            <option value="高中地理">高中地理</option>
+                            <option value="高中政治">高中政治</option>
+                        </optgroup>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>上传课文教材</label>
+                    <div class="upload-zone" id="uploadZone">
+                        <div class="upload-zone-icon">📤</div>
+                        <div class="upload-zone-text">点击或拖拽文件到此处上传</div>
+                        <div class="upload-zone-hint">请上传本节课完整教材内容</div>
+                        <div class="upload-zone-formats">支持 JPG、PNG、PDF、Word 格式，不限张数</div>
+                        <input type="file" id="fileInput" multiple accept=".jpg,.jpeg,.png,.pdf,.doc,.docx"
+                            style="display: none;">
+                    </div>
+                    <div class="file-list" id="fileList"></div>
+                    <div class="upload-warning">
+                        <span class="upload-warning-icon">⚠️</span>
+                        <span>请确保上传的教材内容完整，包含本节课所有页面，以便AI准确生成课件</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>教学目标（可选）</label>
+                    <textarea id="objectives" placeholder="描述这节课要达成的教学目标..."></textarea>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <div class="section-title">📑 课件设置</div>
+                <div class="form-group">
+                    <label>幻灯片数量</label>
+                    <div class="slide-count">
+                        <input type="range" id="slideCount" min="5" max="15" value="8">
+                        <div class="slide-count-value" id="slideCountValue">8</div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>课件风格</label>
+                    <select id="style">
+                        <option value="简洁专业">简洁专业</option>
+                        <option value="活泼生动" selected>活泼生动</option>
+                        <option value="科技感">科技感</option>
+                    </select>
+                </div>
+            </div>
+
+            <button class="btn-generate" id="generateBtn">
+                <span>✨</span> 生成课件
+            </button>
+        </div>
+
+        <!-- 右侧预览 -->
+        <div class="preview-panel">
+            <div class="preview-header">
+                <div class="preview-title">📽️ 课件预览</div>
+                <div class="preview-actions" id="previewActions" style="display: none;">
+                    <button class="btn-action" id="copyAllBtn">
+                        <span>📋</span> 复制全部内容
+                    </button>
+                    <button class="btn-action" id="exportBtn">
+                        <span>📄</span> 导出大纲
+                    </button>
+                </div>
+            </div>
+
+            <div id="previewContent">
+                <div class="empty-state">
+                    <div class="empty-icon">📊</div>
+                    <div class="empty-text">输入课题，AI自动生成完整课件</div>
+                    <div class="empty-hint">包含每页内容、讲稿要点、互动建议</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 加载 -->
+    <div class="loading-overlay" id="loading">
+        <div class="loading-animation">
+            <div class="loading-ring"></div>
+            <div class="loading-ring"></div>
+        </div>
+        <div class="loading-text">AI正在生成课件...</div>
+        <div class="loading-progress">
+            <div class="loading-bar" id="loadingBar"></div>
+        </div>
+        <div class="loading-step" id="loadingStep">分析教学内容</div>
+    </div>
+
+    <script>
+        const API_CONFIG = {
+            baseURL: '/api/chat',        };
+
+        // 高端视觉化SVG生成器 - 生成专业级信息图、结构图、流程图、思维导图
+        function waitMs(ms) {
+            return new Promise((resolve) => setTimeout(resolve, ms));
+        }
+
+        function extractFirstJsonObject(rawText) {
+            if (!rawText) return null;
+            const start = rawText.indexOf('{');
+            if (start === -1) return null;
+
+            let depth = 0;
+            let inString = false;
+            let escaped = false;
+
+            for (let i = start; i < rawText.length; i += 1) {
+                const ch = rawText[i];
+                if (inString) {
+                    if (escaped) {
+                        escaped = false;
+                    } else if (ch === '\\') {
+                        escaped = true;
+                    } else if (ch === '"') {
+                        inString = false;
+                    }
+                    continue;
+                }
+                if (ch === '"') {
+                    inString = true;
+                    continue;
+                }
+                if (ch === '{') depth += 1;
+                if (ch === '}') {
+                    depth -= 1;
+                    if (depth === 0) {
+                        return rawText.slice(start, i + 1);
+                    }
+                }
+            }
+            return null;
+        }
+
+        function parseSlidesJson(rawContent) {
+            if (!rawContent) return null;
+            const contentText = String(rawContent).trim();
+            const jsonText = extractFirstJsonObject(contentText);
+            if (!jsonText) return null;
+            try {
+                return JSON.parse(
+                    jsonText
+                        .replace(/[“”]/g, '"')
+                        .replace(/[‘’]/g, "'")
+                        .replace(/\\(?!["\\/bfnrtu])/g, '\\\\')
+                        .replace(/,\s*([}\]])/g, '$1')
+                );
+            } catch (_) {
+                return null;
+            }
+        }
+
+        async function requestSlidesWithRetry(body, maxAttempts = 3) {
+            let lastError = null;
+            const retryableStatusSet = new Set([408, 409, 425, 429, 500, 502, 503, 504, 520, 522, 523, 524]);
+            const timeoutPlanMs = [70000, 90000, 120000];
+
+            for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+                let timeoutId = null;
+                try {
+                    const timeoutMs = timeoutPlanMs[Math.min(attempt - 1, timeoutPlanMs.length - 1)];
+                    const controller = new AbortController();
+                    timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+                    const requestBody = JSON.parse(JSON.stringify(body));
+                    const firstMessageContent = requestBody?.messages?.[0]?.content;
+                    if (attempt >= 2 && Array.isArray(firstMessageContent)) {
+                        const textParts = firstMessageContent.filter((part) => part?.type === 'text');
+                        const imageParts = firstMessageContent.filter((part) => part?.type === 'image_url').slice(0, 3);
+                        requestBody.messages[0].content = [...textParts, ...imageParts];
+                    }
+
+                    const response = await fetch(API_CONFIG.baseURL, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(requestBody),
+                        signal: controller.signal
+                    });
+                    clearTimeout(timeoutId);
+                    timeoutId = null;
+
+                    const rawText = await response.text();
+                    let payload = null;
+                    try {
+                        payload = JSON.parse(rawText);
+                    } catch (_) {
+                        payload = null;
+                    }
+
+                    if (!response.ok) {
+                        const detail = payload?.error?.message || payload?.message || `请求失败(${response.status})`;
+                        const retryable = retryableStatusSet.has(response.status);
+                        if (retryable && attempt < maxAttempts) {
+                            const waitTime = Math.min(4500, 900 * (2 ** (attempt - 1))) + Math.floor(Math.random() * 200);
+                            await waitMs(waitTime);
+                            continue;
+                        }
+                        throw new Error(detail);
+                    }
+
+                    return payload;
+                } catch (error) {
+                    if (timeoutId) clearTimeout(timeoutId);
+                    lastError = error?.name === 'AbortError'
+                        ? new Error(`请求超时(第${attempt}次)`)
+                        : error;
+                    if (attempt < maxAttempts) {
+                        const waitTime = Math.min(4500, 900 * (2 ** (attempt - 1))) + Math.floor(Math.random() * 200);
+                        await waitMs(waitTime);
+                    }
+                }
+            }
+
+            throw lastError || new Error('请求失败');
+        }
+
+        function generateFallbackSVG(slideTitle, slideType, subject, index) {
+            const colorSchemes = [
+                { primary: '#ff6b35', secondary: '#ff8c5a', accent: '#fff3e0', text: '#333' },
+                { primary: '#8b5cf6', secondary: '#a78bfa', accent: '#f3e8ff', text: '#333' },
+                { primary: '#3b82f6', secondary: '#60a5fa', accent: '#e0f2fe', text: '#333' },
+                { primary: '#10b981', secondary: '#34d399', accent: '#d1fae5', text: '#333' },
+                { primary: '#ec4899', secondary: '#f472b6', accent: '#fce7f3', text: '#333' },
+                { primary: '#f59e0b', secondary: '#fbbf24', accent: '#fef3c7', text: '#333' }
+            ];
+            const scheme = colorSchemes[index % colorSchemes.length];
+            const title = slideTitle.substring(0, 10);
+
+            // 高端图表类型生成器
+            const chartGenerators = {
+                // 思维导图样式
+                mindMap: () => `<svg viewBox="0 0 280 200" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="grad${index}" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:${scheme.primary};stop-opacity:1"/>
+                            <stop offset="100%" style="stop-color:${scheme.secondary};stop-opacity:1"/>
+                        </linearGradient>
+                        <filter id="shadow${index}" x="-20%" y="-20%" width="140%" height="140%">
+                            <feDropShadow dx="2" dy="2" stdDeviation="3" flood-opacity="0.2"/>
+                        </filter>
+                    </defs>
+                    <rect x="95" y="75" width="90" height="50" rx="25" fill="url(#grad${index})" filter="url(#shadow${index})"/>
+                    <text x="140" y="105" font-size="12" fill="white" font-weight="bold" text-anchor="middle">${title}</text>
+                    <line x1="95" y1="100" x2="40" y2="50" stroke="${scheme.primary}" stroke-width="2"/>
+                    <line x1="95" y1="100" x2="40" y2="100" stroke="${scheme.primary}" stroke-width="2"/>
+                    <line x1="95" y1="100" x2="40" y2="150" stroke="${scheme.primary}" stroke-width="2"/>
+                    <line x1="185" y1="100" x2="240" y2="50" stroke="${scheme.primary}" stroke-width="2"/>
+                    <line x1="185" y1="100" x2="240" y2="100" stroke="${scheme.primary}" stroke-width="2"/>
+                    <line x1="185" y1="100" x2="240" y2="150" stroke="${scheme.primary}" stroke-width="2"/>
+                    <rect x="5" y="35" width="50" height="30" rx="15" fill="${scheme.accent}" stroke="${scheme.primary}" stroke-width="2"/>
+                    <rect x="5" y="85" width="50" height="30" rx="15" fill="${scheme.accent}" stroke="${scheme.primary}" stroke-width="2"/>
+                    <rect x="5" y="135" width="50" height="30" rx="15" fill="${scheme.accent}" stroke="${scheme.primary}" stroke-width="2"/>
+                    <rect x="225" y="35" width="50" height="30" rx="15" fill="${scheme.accent}" stroke="${scheme.primary}" stroke-width="2"/>
+                    <rect x="225" y="85" width="50" height="30" rx="15" fill="${scheme.accent}" stroke="${scheme.primary}" stroke-width="2"/>
+                    <rect x="225" y="135" width="50" height="30" rx="15" fill="${scheme.accent}" stroke="${scheme.primary}" stroke-width="2"/>
+                    <text x="30" y="55" font-size="9" fill="${scheme.text}" text-anchor="middle">要点1</text>
+                    <text x="30" y="105" font-size="9" fill="${scheme.text}" text-anchor="middle">要点2</text>
+                    <text x="30" y="155" font-size="9" fill="${scheme.text}" text-anchor="middle">要点3</text>
+                    <text x="250" y="55" font-size="9" fill="${scheme.text}" text-anchor="middle">要点4</text>
+                    <text x="250" y="105" font-size="9" fill="${scheme.text}" text-anchor="middle">要点5</text>
+                    <text x="250" y="155" font-size="9" fill="${scheme.text}" text-anchor="middle">要点6</text>
+                </svg>`,
+
+                // 流程图样式
+                flowChart: () => `<svg viewBox="0 0 280 200" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="flowGrad${index}" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" style="stop-color:${scheme.primary};stop-opacity:1"/>
+                            <stop offset="100%" style="stop-color:${scheme.secondary};stop-opacity:1"/>
+                        </linearGradient>
+                        <marker id="arrowhead${index}" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                            <polygon points="0 0, 10 3.5, 0 7" fill="${scheme.primary}"/>
+                        </marker>
+                    </defs>
+                    <rect x="15" y="80" width="60" height="40" rx="8" fill="url(#flowGrad${index})"/>
+                    <text x="45" y="105" font-size="10" fill="white" font-weight="bold" text-anchor="middle">开始</text>
+                    <line x1="75" y1="100" x2="95" y2="100" stroke="${scheme.primary}" stroke-width="2" marker-end="url(#arrowhead${index})"/>
+                    <rect x="100" y="75" width="80" height="50" rx="8" fill="${scheme.accent}" stroke="${scheme.primary}" stroke-width="2"/>
+                    <text x="140" y="95" font-size="9" fill="${scheme.text}" text-anchor="middle">${title}</text>
+                    <text x="140" y="110" font-size="8" fill="#666" text-anchor="middle">核心步骤</text>
+                    <line x1="180" y1="100" x2="200" y2="100" stroke="${scheme.primary}" stroke-width="2" marker-end="url(#arrowhead${index})"/>
+                    <rect x="205" y="80" width="60" height="40" rx="8" fill="url(#flowGrad${index})"/>
+                    <text x="235" y="105" font-size="10" fill="white" font-weight="bold" text-anchor="middle">结果</text>
+                    <path d="M140,125 L140,155 L80,155 L80,145" stroke="${scheme.primary}" stroke-width="2" fill="none" marker-end="url(#arrowhead${index})" stroke-dasharray="5,3"/>
+                    <text x="110" y="170" font-size="8" fill="#999">反馈循环</text>
+                </svg>`,
+
+                // 层级结构图
+                hierarchy: () => `<svg viewBox="0 0 280 200" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="hierGrad${index}" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" style="stop-color:${scheme.primary};stop-opacity:1"/>
+                            <stop offset="100%" style="stop-color:${scheme.secondary};stop-opacity:1"/>
+                        </linearGradient>
+                    </defs>
+                    <rect x="100" y="15" width="80" height="35" rx="6" fill="url(#hierGrad${index})"/>
+                    <text x="140" y="38" font-size="11" fill="white" font-weight="bold" text-anchor="middle">${title}</text>
+                    <line x1="140" y1="50" x2="140" y2="65" stroke="${scheme.primary}" stroke-width="2"/>
+                    <line x1="50" y1="65" x2="230" y2="65" stroke="${scheme.primary}" stroke-width="2"/>
+                    <line x1="50" y1="65" x2="50" y2="80" stroke="${scheme.primary}" stroke-width="2"/>
+                    <line x1="140" y1="65" x2="140" y2="80" stroke="${scheme.primary}" stroke-width="2"/>
+                    <line x1="230" y1="65" x2="230" y2="80" stroke="${scheme.primary}" stroke-width="2"/>
+                    <rect x="20" y="80" width="60" height="30" rx="5" fill="${scheme.accent}" stroke="${scheme.primary}" stroke-width="2"/>
+                    <rect x="110" y="80" width="60" height="30" rx="5" fill="${scheme.accent}" stroke="${scheme.primary}" stroke-width="2"/>
+                    <rect x="200" y="80" width="60" height="30" rx="5" fill="${scheme.accent}" stroke="${scheme.primary}" stroke-width="2"/>
+                    <text x="50" y="100" font-size="9" fill="${scheme.text}" text-anchor="middle">分类A</text>
+                    <text x="140" y="100" font-size="9" fill="${scheme.text}" text-anchor="middle">分类B</text>
+                    <text x="230" y="100" font-size="9" fill="${scheme.text}" text-anchor="middle">分类C</text>
+                    <line x1="50" y1="110" x2="50" y2="125" stroke="${scheme.primary}" stroke-width="1"/>
+                    <line x1="30" y1="125" x2="70" y2="125" stroke="${scheme.primary}" stroke-width="1"/>
+                    <circle cx="30" cy="140" r="12" fill="${scheme.accent}" stroke="${scheme.primary}" stroke-width="1.5"/>
+                    <circle cx="70" cy="140" r="12" fill="${scheme.accent}" stroke="${scheme.primary}" stroke-width="1.5"/>
+                    <text x="30" y="144" font-size="8" fill="${scheme.text}" text-anchor="middle">1</text>
+                    <text x="70" y="144" font-size="8" fill="${scheme.text}" text-anchor="middle">2</text>
+                </svg>`,
+
+                // 数据对比信息图
+                dataChart: () => `<svg viewBox="0 0 280 200" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="bar1${index}" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" style="stop-color:${scheme.primary};stop-opacity:1"/>
+                            <stop offset="100%" style="stop-color:${scheme.secondary};stop-opacity:0.8"/>
+                        </linearGradient>
+                        <linearGradient id="bar2${index}" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" style="stop-color:#3b82f6;stop-opacity:1"/>
+                            <stop offset="100%" style="stop-color:#60a5fa;stop-opacity:0.8"/>
+                        </linearGradient>
+                    </defs>
+                    <text x="140" y="25" font-size="12" fill="${scheme.text}" font-weight="bold" text-anchor="middle">${title}</text>
+                    <line x1="40" y1="160" x2="260" y2="160" stroke="#e0e0e0" stroke-width="2"/>
+                    <line x1="40" y1="40" x2="40" y2="160" stroke="#e0e0e0" stroke-width="2"/>
+                    <rect x="60" y="60" width="35" height="100" rx="4" fill="url(#bar1${index})"/>
+                    <rect x="105" y="80" width="35" height="80" rx="4" fill="url(#bar2${index})"/>
+                    <rect x="150" y="50" width="35" height="110" rx="4" fill="url(#bar1${index})"/>
+                    <rect x="195" y="90" width="35" height="70" rx="4" fill="url(#bar2${index})"/>
+                    <text x="77" y="175" font-size="9" fill="#666" text-anchor="middle">A组</text>
+                    <text x="122" y="175" font-size="9" fill="#666" text-anchor="middle">B组</text>
+                    <text x="167" y="175" font-size="9" fill="#666" text-anchor="middle">C组</text>
+                    <text x="212" y="175" font-size="9" fill="#666" text-anchor="middle">D组</text>
+                    <rect x="240" y="50" width="8" height="8" fill="url(#bar1${index})"/>
+                    <text x="255" y="57" font-size="7" fill="#666">类型1</text>
+                    <rect x="240" y="65" width="8" height="8" fill="url(#bar2${index})"/>
+                    <text x="255" y="72" font-size="7" fill="#666">类型2</text>
+                </svg>`,
+
+                // 环形进度/饼图
+                pieChart: () => `<svg viewBox="0 0 280 200" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="pie1${index}" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:${scheme.primary}"/>
+                            <stop offset="100%" style="stop-color:${scheme.secondary}"/>
+                        </linearGradient>
+                    </defs>
+                    <text x="140" y="20" font-size="12" fill="${scheme.text}" font-weight="bold" text-anchor="middle">${title}</text>
+                    <circle cx="100" cy="110" r="60" fill="#f0f0f0"/>
+                    <path d="M100,110 L100,50 A60,60 0 0,1 160,110 Z" fill="${scheme.primary}"/>
+                    <path d="M100,110 L160,110 A60,60 0 0,1 130,163 Z" fill="#3b82f6"/>
+                    <path d="M100,110 L130,163 A60,60 0 0,1 40,110 Z" fill="#10b981"/>
+                    <path d="M100,110 L40,110 A60,60 0 0,1 100,50 Z" fill="#f59e0b"/>
+                    <circle cx="100" cy="110" r="30" fill="white"/>
+                    <text x="100" y="115" font-size="14" fill="${scheme.text}" font-weight="bold" text-anchor="middle">100%</text>
+                    <rect x="180" y="60" width="12" height="12" rx="2" fill="${scheme.primary}"/>
+                    <text x="198" y="70" font-size="9" fill="${scheme.text}">部分A 25%</text>
+                    <rect x="180" y="80" width="12" height="12" rx="2" fill="#3b82f6"/>
+                    <text x="198" y="90" font-size="9" fill="${scheme.text}">部分B 25%</text>
+                    <rect x="180" y="100" width="12" height="12" rx="2" fill="#10b981"/>
+                    <text x="198" y="110" font-size="9" fill="${scheme.text}">部分C 30%</text>
+                    <rect x="180" y="120" width="12" height="12" rx="2" fill="#f59e0b"/>
+                    <text x="198" y="130" font-size="9" fill="${scheme.text}">部分D 20%</text>
+                </svg>`,
+
+                // 时间轴
+                timeline: () => `<svg viewBox="0 0 280 200" xmlns="http://www.w3.org/2000/svg">
+                    <text x="140" y="20" font-size="12" fill="${scheme.text}" font-weight="bold" text-anchor="middle">${title}</text>
+                    <line x1="30" y1="100" x2="250" y2="100" stroke="${scheme.primary}" stroke-width="4" stroke-linecap="round"/>
+                    <circle cx="50" cy="100" r="10" fill="${scheme.primary}"/>
+                    <circle cx="110" cy="100" r="10" fill="${scheme.primary}"/>
+                    <circle cx="170" cy="100" r="10" fill="${scheme.primary}"/>
+                    <circle cx="230" cy="100" r="10" fill="${scheme.primary}"/>
+                    <rect x="30" y="50" width="40" height="35" rx="5" fill="${scheme.accent}" stroke="${scheme.primary}" stroke-width="1.5"/>
+                    <text x="50" y="72" font-size="8" fill="${scheme.text}" text-anchor="middle">阶段1</text>
+                    <rect x="90" y="115" width="40" height="35" rx="5" fill="${scheme.accent}" stroke="${scheme.primary}" stroke-width="1.5"/>
+                    <text x="110" y="137" font-size="8" fill="${scheme.text}" text-anchor="middle">阶段2</text>
+                    <rect x="150" y="50" width="40" height="35" rx="5" fill="${scheme.accent}" stroke="${scheme.primary}" stroke-width="1.5"/>
+                    <text x="170" y="72" font-size="8" fill="${scheme.text}" text-anchor="middle">阶段3</text>
+                    <rect x="210" y="115" width="40" height="35" rx="5" fill="${scheme.accent}" stroke="${scheme.primary}" stroke-width="1.5"/>
+                    <text x="230" y="137" font-size="8" fill="${scheme.text}" text-anchor="middle">阶段4</text>
+                    <path d="M50,90 L50,85" stroke="${scheme.primary}" stroke-width="1.5"/>
+                    <path d="M110,110 L110,115" stroke="${scheme.primary}" stroke-width="1.5"/>
+                    <path d="M170,90 L170,85" stroke="${scheme.primary}" stroke-width="1.5"/>
+                    <path d="M230,110 L230,115" stroke="${scheme.primary}" stroke-width="1.5"/>
+                </svg>`
+            };
+
+            // 封面页使用特殊的高端设计
+            if (slideType === 'cover') {
+                return `<svg viewBox="0 0 280 200" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="coverGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:rgba(255,255,255,0.3)"/>
+                            <stop offset="100%" style="stop-color:rgba(255,255,255,0.1)"/>
+                        </linearGradient>
+                        <filter id="glow">
+                            <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+                            <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                        </filter>
+                    </defs>
+                    <circle cx="140" cy="90" r="65" fill="url(#coverGrad)" stroke="rgba(255,255,255,0.4)" stroke-width="2"/>
+                    <circle cx="140" cy="90" r="45" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1" stroke-dasharray="8,4"/>
+                    <text x="140" y="100" font-size="42" fill="rgba(255,255,255,0.95)" text-anchor="middle" filter="url(#glow)">📚</text>
+                    <rect x="60" y="165" width="160" height="6" rx="3" fill="rgba(255,255,255,0.3)"/>
+                    <rect x="90" y="178" width="100" height="4" rx="2" fill="rgba(255,255,255,0.2)"/>
+                </svg>`;
+            }
+
+            // 根据索引轮流使用不同类型的高端图表
+            const chartTypes = ['mindMap', 'flowChart', 'hierarchy', 'dataChart', 'pieChart', 'timeline'];
+            const chartType = chartTypes[index % chartTypes.length];
+            return chartGenerators[chartType]();
+        }
+
+        // 演示数据 - 带插图
+        const DEMO_DATA = {
+            subject: '小学数学',
+            topic: '分数的认识',
+            slides: [
+                {
+                    type: 'cover',
+                    title: '分数的认识',
+                    subtitle: '小学数学 · 三年级上册',
+                    script: '同学们好！今天我们要学习一个非常有趣的数学概念——分数。在生活中，分数无处不在，比如分蛋糕、量杯刻度等。',
+                    activity: '开场提问：你们有没有和朋友分过东西？是怎么分的？',
+                    illustration: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="60" cy="60" r="45" fill="rgba(255,255,255,0.2)" stroke="rgba(255,255,255,0.5)" stroke-width="2"/>
+                        <line x1="60" y1="15" x2="60" y2="105" stroke="rgba(255,255,255,0.4)" stroke-width="2"/>
+                        <line x1="15" y1="60" x2="105" y2="60" stroke="rgba(255,255,255,0.4)" stroke-width="2"/>
+                        <rect x="120" y="30" width="60" height="40" fill="rgba(255,255,255,0.2)" stroke="rgba(255,255,255,0.5)" stroke-width="2"/>
+                        <line x1="150" y1="30" x2="150" y2="70" stroke="rgba(255,255,255,0.4)" stroke-width="2"/>
+                        <text x="100" y="140" font-size="48" fill="rgba(255,255,255,0.9)" font-weight="bold" text-anchor="middle">½</text>
+                        <text x="100" y="180" font-size="24" fill="rgba(255,255,255,0.7)" text-anchor="middle">¼  ¾  ⅓</text>
+                    </svg>`
+                },
+                {
+                    type: 'normal',
+                    title: '学习目标',
+                    content: ['理解分数的含义和组成部分', '认识分子和分母', '能够正确读写简单分数', '初步体会分数在生活中的应用'],
+                    script: '这节课我们有四个学习目标，让我们一起来完成这些目标吧！',
+                    activity: '让学生齐读学习目标，增强目标意识',
+                    illustration: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="100" cy="100" r="80" fill="none" stroke="#ff6b35" stroke-width="8" stroke-dasharray="60 20"/>
+                        <circle cx="100" cy="100" r="50" fill="none" stroke="#8b5cf6" stroke-width="6"/>
+                        <circle cx="100" cy="100" r="20" fill="#ff6b35"/>
+                        <path d="M90,100 L98,110 L115,90" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                        <text x="100" y="175" font-size="12" fill="#666" text-anchor="middle">完成目标</text>
+                    </svg>`
+                },
+                {
+                    type: 'normal',
+                    title: '生活中的分数',
+                    content: ['把一个蛋糕平均分成4份', '每份是这个蛋糕的 ¼', '涂色部分就是四分之一'],
+                    script: '分数其实就在我们身边。想象一下，妈妈买了一个蛋糕，要分给4个小朋友，每人分到的就是这个蛋糕的四分之一。',
+                    activity: '准备圆形纸片，让学生动手折一折、分一分',
+                    illustration: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="100" cy="100" r="90" fill="#fff3e0" stroke="#ff6b35" stroke-width="3"/>
+                        <path d="M100,100 L100,10 A90,90 0 0,1 190,100 Z" fill="#ff6b35"/>
+                        <line x1="100" y1="10" x2="100" y2="190" stroke="#333" stroke-width="2"/>
+                        <line x1="10" y1="100" x2="190" y2="100" stroke="#333" stroke-width="2"/>
+                        <text x="140" y="60" font-size="20" fill="#333" font-weight="bold">¼</text>
+                    </svg>`
+                },
+                {
+                    type: 'normal',
+                    title: '认识分数的结构',
+                    content: ['分数线：表示平均分', '分母：表示分成几份', '分子：表示取了几份'],
+                    script: '分数由三个部分组成：分数线、分子和分母。分数线就像一条分界线，把分子和分母分开。',
+                    activity: '用手势表示分数：横着的手是分数线，上面的手指是分子，下面的是分母',
+                    illustration: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                        <text x="100" y="55" font-size="48" fill="#8b5cf6" font-weight="bold" text-anchor="middle">3</text>
+                        <line x1="50" y1="80" x2="150" y2="80" stroke="#ff6b35" stroke-width="6"/>
+                        <text x="100" y="135" font-size="48" fill="#3b82f6" font-weight="bold" text-anchor="middle">4</text>
+                        <text x="168" y="50" font-size="12" fill="#8b5cf6">←分子</text>
+                        <text x="168" y="85" font-size="12" fill="#ff6b35">←分数线</text>
+                        <text x="168" y="130" font-size="12" fill="#3b82f6">←分母</text>
+                        <text x="100" y="175" font-size="14" fill="#666" text-anchor="middle">读作：四分之三</text>
+                    </svg>`
+                },
+                {
+                    type: 'normal',
+                    title: '动手实践',
+                    content: ['将纸对折，涂色一半是 ½', '再对折，涂色一份是 ¼', '比较 ½ 和 ¼ 哪个大？'],
+                    script: '现在让我们动手操作！每位同学拿出你的长方形纸，跟着老师一起折一折。',
+                    activity: '小组合作探究，比较不同分数的大小',
+                    illustration: `<svg viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="10" y="20" width="80" height="50" fill="#e3f2fd" stroke="#1976d2" stroke-width="2"/>
+                        <rect x="10" y="20" width="40" height="50" fill="#1976d2"/>
+                        <text x="50" y="90" font-size="14" fill="#333" text-anchor="middle">½</text>
+                        <rect x="110" y="20" width="80" height="50" fill="#fff3e0" stroke="#ff6b35" stroke-width="2"/>
+                        <rect x="110" y="20" width="20" height="50" fill="#ff6b35"/>
+                        <line x1="130" y1="20" x2="130" y2="70" stroke="#333" stroke-width="1" stroke-dasharray="3"/>
+                        <line x1="150" y1="20" x2="150" y2="70" stroke="#333" stroke-width="1" stroke-dasharray="3"/>
+                        <line x1="170" y1="20" x2="170" y2="70" stroke="#333" stroke-width="1" stroke-dasharray="3"/>
+                        <text x="150" y="90" font-size="14" fill="#333" text-anchor="middle">¼</text>
+                        <text x="100" y="130" font-size="16" fill="#10b981" text-anchor="middle" font-weight="bold">½ > ¼</text>
+                    </svg>`
+                },
+                {
+                    type: 'normal',
+                    title: '分数的读法和写法',
+                    content: ['① 先写分数线', '② 再写分母', '③ 最后写分子', '读作：先读分母再读分子'],
+                    script: '写分数的时候，我们要按顺序来：先画分数线，再写分母，最后写分子。读的时候正好相反：先读分母再读分子。',
+                    activity: '在黑板上请学生书写分数，全班一起纠正',
+                    illustration: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                        <text x="30" y="40" font-size="12" fill="#ff6b35" font-weight="bold">步骤①</text>
+                        <line x1="70" y1="50" x2="130" y2="50" stroke="#ff6b35" stroke-width="4"/>
+                        <text x="30" y="100" font-size="12" fill="#3b82f6" font-weight="bold">步骤②</text>
+                        <line x1="70" y1="90" x2="130" y2="90" stroke="#ccc" stroke-width="4"/>
+                        <text x="100" y="120" font-size="32" fill="#3b82f6" font-weight="bold" text-anchor="middle">4</text>
+                        <text x="30" y="170" font-size="12" fill="#8b5cf6" font-weight="bold">步骤③</text>
+                        <line x1="70" y1="150" x2="130" y2="150" stroke="#ccc" stroke-width="4"/>
+                        <text x="100" y="145" font-size="32" fill="#8b5cf6" font-weight="bold" text-anchor="middle">3</text>
+                        <text x="100" y="180" font-size="32" fill="#ccc" font-weight="bold" text-anchor="middle">4</text>
+                    </svg>`
+                },
+                {
+                    type: 'normal',
+                    title: '课堂练习',
+                    content: ['看图写分数', '圆形被分成8份', '涂色了3份', '写出分数：___'],
+                    script: '现在让我们来做几道练习题，检验一下大家的学习成果。',
+                    activity: '开火车答题，答对的同学为小组加分',
+                    illustration: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="100" cy="90" r="75" fill="#f5f5f5" stroke="#333" stroke-width="2"/>
+                        <path d="M100,90 L100,15 A75,75 0 0,1 153,43 Z" fill="#4caf50"/>
+                        <path d="M100,90 L153,43 A75,75 0 0,1 175,90 Z" fill="#4caf50"/>
+                        <path d="M100,90 L175,90 A75,75 0 0,1 153,137 Z" fill="#4caf50"/>
+                        <line x1="100" y1="15" x2="100" y2="165" stroke="#333" stroke-width="1"/>
+                        <line x1="25" y1="90" x2="175" y2="90" stroke="#333" stroke-width="1"/>
+                        <line x1="47" y1="37" x2="153" y2="143" stroke="#333" stroke-width="1"/>
+                        <line x1="47" y1="143" x2="153" y2="37" stroke="#333" stroke-width="1"/>
+                        <text x="100" y="190" font-size="18" fill="#333" text-anchor="middle" font-weight="bold">= ⬚/⬚</text>
+                    </svg>`
+                },
+                {
+                    type: 'normal',
+                    title: '课堂总结',
+                    content: ['分数表示把整体平均分成若干份，取其中一部分', '分母表示分成几份，分子表示取了几份', '读分数：先读分母再读分子', '生活中处处有分数！'],
+                    script: '今天我们认识了分数这个新朋友。记住：分数就是把一个整体平均分开，然后取其中的一部分。',
+                    activity: '请学生用一句话说说今天学到了什么',
+                    illustration: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="20" y="30" width="70" height="50" fill="#e8f5e9" stroke="#4caf50" stroke-width="2" rx="5"/>
+                        <line x1="55" y1="30" x2="55" y2="80" stroke="#4caf50" stroke-width="2"/>
+                        <text x="55" y="100" font-size="12" fill="#333" text-anchor="middle">½</text>
+                        <circle cx="145" cy="55" r="35" fill="#e3f2fd" stroke="#1976d2" stroke-width="2"/>
+                        <path d="M145,55 L145,20 A35,35 0 0,1 180,55 Z" fill="#1976d2"/>
+                        <text x="145" y="105" font-size="12" fill="#333" text-anchor="middle">¼</text>
+                        <rect x="65" y="130" width="70" height="45" fill="#fff3e0" stroke="#ff6b35" stroke-width="2" rx="5"/>
+                        <text x="100" y="160" font-size="20" fill="#ff6b35" font-weight="bold" text-anchor="middle">⅔</text>
+                        <text x="100" y="195" font-size="14" fill="#666" text-anchor="middle">分数无处不在！</text>
+                    </svg>`
+                }
+            ]
+        };
+
+        // 幻灯片数量滑块
+        const slideCountInput = document.getElementById('slideCount');
+        const slideCountValue = document.getElementById('slideCountValue');
+        slideCountInput.addEventListener('input', () => {
+            slideCountValue.textContent = slideCountInput.value;
+        });
+
+        // 文件上传功能
+        let uploadedFiles = [];
+        const uploadZone = document.getElementById('uploadZone');
+        const fileInput = document.getElementById('fileInput');
+        const fileList = document.getElementById('fileList');
+
+        // 点击上传区域触发文件选择
+        uploadZone.addEventListener('click', () => fileInput.click());
+
+        // 拖拽上传
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.classList.add('dragover');
+        });
+
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.classList.remove('dragover');
+        });
+
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+            handleFiles(e.dataTransfer.files);
+        });
+
+        // 文件选择
+        fileInput.addEventListener('change', (e) => {
+            handleFiles(e.target.files);
+            // 重置input以允许重复选择同一文件
+            e.target.value = '';
+        });
+
+        // 处理上传的文件
+        function handleFiles(files) {
+            // 清空之前上传的文件（覆盖模式）
+            uploadedFiles = [];
+
+            for (const file of files) {
+                const ext = file.name.split('.').pop().toLowerCase();
+                if (['jpg', 'jpeg', 'png', 'pdf', 'doc', 'docx'].includes(ext)) {
+                    uploadedFiles.push(file);
+                } else {
+                    alert(`不支持的文件格式: ${file.name}`);
+                }
+            }
+            renderFileList();
+        }
+
+        // 渲染文件列表
+        function renderFileList() {
+            fileList.innerHTML = uploadedFiles.map((file, index) => {
+                const ext = file.name.split('.').pop().toLowerCase();
+                const icon = ['jpg', 'jpeg', 'png'].includes(ext) ? '🖼️' :
+                    ext === 'pdf' ? '📕' : '📄';
+                const size = file.size < 1024 * 1024
+                    ? (file.size / 1024).toFixed(1) + ' KB'
+                    : (file.size / (1024 * 1024)).toFixed(1) + ' MB';
+                return `
+                    <div class="file-item">
+                        <span class="file-item-icon">${icon}</span>
+                        <span class="file-item-name">${file.name}</span>
+                        <span class="file-item-size">${size}</span>
+                        <button class="file-item-remove" onclick="removeFile(${index})">✕</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 删除文件
+        function removeFile(index) {
+            uploadedFiles.splice(index, 1);
+            renderFileList();
+        }
+
+        // 将文件转换为Base64
+        async function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result.split(',')[1]);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // 生成按钮
+        document.getElementById('generateBtn').addEventListener('click', () => generate());
+
+        // 复制全部
+        document.getElementById('copyAllBtn').addEventListener('click', () => {
+            const slides = document.querySelectorAll('.slide-wrapper');
+            let text = '';
+            slides.forEach((slide, i) => {
+                const title = slide.querySelector('.slide-title-text')?.textContent || '';
+                const content = slide.querySelector('.slide-body')?.textContent || '';
+                const script = slide.querySelector('.detail-card:nth-child(1) .detail-content')?.textContent || '';
+                text += `【第${i + 1}页】${title}\n${content}\n讲稿：${script}\n\n`;
+            });
+            navigator.clipboard.writeText(text).then(() => {
+                alert('已复制全部内容到剪贴板！');
+            });
+        });
+
+        // 导出大纲
+        document.getElementById('exportBtn').addEventListener('click', () => {
+            const slides = document.querySelectorAll('.slide-wrapper');
+            let html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>课件大纲</title><style>
+                body{font-family:sans-serif;max-width:800px;margin:0 auto;padding:20px;}
+                .slide{border:1px solid #ddd;padding:20px;margin:20px 0;border-radius:8px;}
+                .slide h2{color:#ff6b35;border-bottom:2px solid #ff6b35;padding-bottom:10px;}
+                .script{background:#f5f5f5;padding:15px;border-radius:5px;margin-top:15px;}
+            </style></head><body><h1>${document.getElementById('topic').value || '课件大纲'}</h1>`;
+
+            slides.forEach((slide, i) => {
+                const title = slide.querySelector('.slide-title-text')?.textContent || '';
+                const content = slide.querySelector('.slide-body')?.innerHTML || '';
+                const script = slide.querySelector('.detail-card:nth-child(1) .detail-content')?.textContent || '';
+                html += `<div class="slide"><h2>第${i + 1}页：${title}</h2>${content}<div class="script"><strong>讲稿要点：</strong>${script}</div></div>`;
+            });
+
+            html += '</body></html>';
+
+            const blob = new Blob([html], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = '课件大纲.html';
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+
+        function buildEmergencySlides({ subject, objectives, slideCount, style }) {
+            const total = Math.max(2, Math.min(12, Number(slideCount) || 8));
+            const sectionTitles = ['知识导入', '核心概念', '重点拆解', '典型例题', '易错提醒', '课堂练习', '归纳总结'];
+            const objectiveList = String(objectives || '')
+                .split(/[\n；;。]/)
+                .map((s) => s.trim())
+                .filter(Boolean)
+                .slice(0, 3);
+            const defaultPoints = objectiveList.length ? objectiveList : [
+                '理解本课核心概念与定义',
+                '掌握关键步骤与解题路径',
+                '识别常见误区并规避',
+                '通过例题完成迁移练习',
+                '形成结构化知识框架',
+                '完成课堂自测与复盘'
+            ];
+
+            const slides = [];
+            slides.push({
+                type: 'cover',
+                title: `${subject} 课堂课件`,
+                subtitle: `${style || '专业教学风格'} · 应急模板`,
+                script: 'AI服务暂时繁忙，本页为自动应急生成的封面。你可以直接使用此课件框架继续上课，也可以稍后再次点击生成获取更个性化内容。',
+                activity: '请学生先说出本节课最想掌握的两个问题。',
+                illustration: generateFallbackSVG(`${subject} 封面`, 'cover', subject, 0)
+            });
+
+            for (let i = 1; i < total; i += 1) {
+                const title = sectionTitles[(i - 1) % sectionTitles.length];
+                const content = defaultPoints.map((item, idx) => `${idx + 1}. ${item}`);
+                slides.push({
+                    type: 'normal',
+                    title: `第${i}页 · ${title}`,
+                    content,
+                    script: `本页围绕“${title}”展开。建议先用1分钟回顾上一页，再按“概念-方法-示例-总结”顺序讲解。重点强调可迁移的方法，并让学生复述关键步骤。`,
+                    activity: `互动：围绕“${title}”提出一个问题，邀请2名同学作答并互评。`,
+                    illustration: generateFallbackSVG(title, 'normal', subject, i)
+                });
+            }
+
+            return { slides };
+        }
+
+        async function generate() {
+            const loading = document.getElementById('loading');
+            const loadingBar = document.getElementById('loadingBar');
+            const loadingStep = document.getElementById('loadingStep');
+            loading.style.display = 'flex';
+
+            const steps = ['读取教材内容', '分析教学内容', '设计课件结构', '生成幻灯片内容', '编写讲稿要点'];
+            let progress = 0;
+
+            const progressInterval = setInterval(() => {
+                progress += 2;
+                if (progress > 95) progress = 95;
+                loadingBar.style.width = progress + '%';
+                loadingStep.textContent = steps[Math.min(Math.floor(progress / 20), steps.length - 1)];
+            }, 100);
+
+            const subject = document.getElementById('subject').value;
+            const objectives = document.getElementById('objectives').value;
+            const slideCount = document.getElementById('slideCount').value;
+            const style = document.getElementById('style').value;
+
+            // 验证是否上传了文件
+            if (uploadedFiles.length === 0) {
+                clearInterval(progressInterval);
+                loading.style.display = 'none';
+                alert('请先上传课文教材！');
+                return;
+            }
+
+            try {
+                // 读取所有上传的文件
+                loadingStep.textContent = '正在读取教材文件...';
+                const fileContents = [];
+
+                for (const file of uploadedFiles) {
+                    const ext = file.name.split('.').pop().toLowerCase();
+                    if (['jpg', 'jpeg', 'png'].includes(ext)) {
+                        // 图片文件转Base64
+                        const base64 = await fileToBase64(file);
+                        fileContents.push({
+                            type: 'image',
+                            name: file.name,
+                            data: base64
+                        });
+                    } else if (ext === 'pdf') {
+                        // PDF文件（暂时也转Base64，实际可能需要OCR）
+                        const base64 = await fileToBase64(file);
+                        fileContents.push({
+                            type: 'pdf',
+                            name: file.name,
+                            data: base64
+                        });
+                    } else {
+                        // Word文件（暂时也转Base64）
+                        const base64 = await fileToBase64(file);
+                        fileContents.push({
+                            type: 'document',
+                            name: file.name,
+                            data: base64
+                        });
+                    }
+                }
+
+                loadingStep.textContent = '正在分析教材内容...';
+
+                // 构建AI提示词
+                const prompt = `你是一位资深教育专家和PPT视觉设计大师。我上传了本节课的完整教材内容（共${uploadedFiles.length}个文件），请根据这些教材生成【高端视觉化】PPT课件。
+
+学科：${subject}
+教学目标：${objectives || '根据教材内容自动设定'}
+幻灯片数量：${slideCount}页
+风格：${style}
+
+【核心要求】
+1. 仔细分析我上传的教材内容，提取核心知识点
+2. **【关键】每张幻灯片内容要适应固定空间，每页6-8个精炼要点**
+3. **课件尺寸固定，不会出现滚动条，内容必须完全显示在可见区域内**
+4. 每张幻灯片的内容结构要【多样化】，根据具体内容选择最合适的呈现方式
+5. 每张幻灯片必须包含【高端专业级】SVG可视化图表
+6. 图表设计要【视觉震撼】，看起来像专业PPT的信息图
+7. 课件内容必须与上传的教材内容一致，不要编造
+
+## 【重要】内容结构多样化要求：
+每张课件的content字段应根据内容类型采用不同的结构，例如：
+
+**知识点列表型**（适合概念介绍）：
+- content: ["定义：...", "特点1：...", "特点2：...", "应用场景：...", "注意事项：...", ...]
+
+**对比分析型**（适合比较学习）：
+- content: ["对比项目", "A方案：优点1、优点2、缺点1", "B方案：优点1、优点2、缺点1", "适用场景对比", ...]
+
+**步骤流程型**（适合操作讲解）：
+- content: ["步骤1：准备工作 - 详细说明", "步骤2：执行操作 - 详细说明", "步骤3：检查结果 - 详细说明", ...]
+
+**分类归纳型**（适合知识整理）：
+- content: ["第一类：名称 - 包含A、B、C", "第二类：名称 - 包含D、E、F", "第三类：名称 - 包含G、H、I", ...]
+
+**问题解答型**（适合难点突破）：
+- content: ["问题1：为什么...？答：...", "问题2：如何...？答：...", "问题3：什么时候...？答：...", ...]
+
+**要素分析型**（适合系统学习）：
+- content: ["核心要素1：名称 - 详细解释", "核心要素2：名称 - 详细解释", "要素间关系：...", "综合应用：...", ...]
+
+**案例说明型**（适合实践教学）：
+- content: ["案例背景：...", "关键信息：...", "分析过程：...", "解决方案：...", "启示总结：...", ...]
+
+## 【必须使用】高端图表类型（每页选择最合适的）：
+- **思维导图**：中心主题+分支要点，使用渐变色和阴影效果
+- **流程图**：步骤箭头连接，有反馈循环
+- **层级结构图**：树状分类，多层级展示
+- **数据对比图**：柱状图、条形对比，渐变填充
+- **饼图/环形图**：占比分析，多彩色块+图例
+- **时间轴**：历史发展、阶段进程
+- **信息卡片**：多个小卡片布局，图标+文字
+- **对比表格**：左右对比，优劣分析
+
+## SVG生成规范（严格遵守）：
+1. viewBox必须为 "0 0 280 200"（更大尺寸）
+2. **【关键】所有SVG元素必须完全在viewBox范围内，不能超出边界**
+3. **图形元素要留有适当边距（建议四周留10-15px）**
+4. 使用渐变色（linearGradient）和阴影效果（filter: dropShadow）
+5. 主题色：#ff6b35(橙)、#8b5cf6(紫)、#3b82f6(蓝)、#10b981(绿)、#ec4899(粉)、#f59e0b(黄)
+6. 必须包含清晰的中文标注，文字大小适中（9-14px）
+7. 图表要专业、精美、有设计感
+8. 图形元素要丰富，不能太简单
+9. **符合排版设计四原则**：对齐、对比、重复、亲密性
+10. **文字标注不能超出SVG边界，必要时使用text-anchor和适当的坐标**
+
+请返回JSON格式：
+{
+  "slides": [
+    {
+      "type": "cover",
+      "title": "课题标题（从教材中提取）",
+      "subtitle": "学科·年级",
+      "script": "开场讲稿（150字以上，生动有趣，引人入胜）",
+      "activity": "开场互动建议",
+      "illustration": "<svg viewBox=\\"0 0 280 200\\" ...高端封面SVG></svg>"
+    },
+    {
+      "type": "normal",
+      "title": "页面标题",
+      "content": ["要点1：详细内容说明", "要点2：详细内容说明", "要点3：...", "要点4：...", "要点5：...", "要点6：...", "要点7：...", "要点8：..."],
+      "script": "本页讲稿要点（150字以上，口语化，深入浅出）",
+      "activity": "课堂互动建议",
+      "illustration": "<svg viewBox=\\"0 0 280 200\\" ...高端可视化图表SVG></svg>"
+    }
+  ]
+}
+
+【严格要求】：
+1. 封面页要震撼，使用渐变和光效
+2. **每页内容6-8个精炼要点，确保在固定空间内完整显示**
+3. **每个要点简洁明了，避免过长文字导致溢出**
+4. 每张课件的内容结构要根据具体内容类型选择最合适的呈现方式（列表、对比、步骤、分类、问答等）
+5. 讲稿口语化、生动有趣，每页120-150字
+6. 【必须】每页都要有高端专业级SVG图表
+7. 图表必须与内容直接相关，能帮助学生理解
+8. 图表设计要新颖有创意，视觉效果震撼
+9. SVG尺寸统一为280x200，使用渐变和阴影
+10. 课件内容必须基于我上传的教材，准确无误
+11. 整体保持结构化，但每张课件都有自己独特的内容组织方式
+12. **内容量要适中，确保在固定课件尺寸内完整展示，不出现滚动条**`;
+
+                let data = null;
+                let usedEmergencyFallback = false;
+                try {
+                    const resJson = await requestSlidesWithRetry({
+                        messages: [
+                            {
+                                role: 'user',
+                                content: [
+                                    { type: 'text', text: prompt },
+                                    ...fileContents.filter(f => f.type === 'image').slice(0, 4).map(f => ({
+                                        type: 'image_url',
+                                        image_url: { url: `data:image/jpeg;base64,${f.data}` }
+                                    }))
+                                ]
+                            }
+                        ],
+                        temperature: 0.7
+                    });
+
+                    data = (resJson && typeof resJson.parsed === 'object' && resJson.parsed)
+                        ? resJson.parsed
+                        : parseSlidesJson(resJson?.choices?.[0]?.message?.content);
+                } catch (apiError) {
+                    console.warn('AI生成失败，启用应急模板课件。', apiError);
+                    usedEmergencyFallback = true;
+                    data = buildEmergencySlides({ subject, objectives, slideCount, style });
+                }
+
+                if (!data || !Array.isArray(data.slides) || data.slides.length === 0) {
+                    throw new Error('解析失败');
+                }
+
+                data.subject = subject;
+                if (usedEmergencyFallback) {
+                    data.fallback_mode = true;
+                }
+
+                clearInterval(progressInterval);
+                loadingBar.style.width = '100%';
+                await new Promise(r => setTimeout(r, 300));
+                loading.style.display = 'none';
+
+                renderSlides(data);
+                document.getElementById('previewActions').style.display = 'flex';
+            } catch (e) {
+                console.error(e);
+                clearInterval(progressInterval);
+                loading.style.display = 'none';
+                alert('生成失败，请重试。错误：' + e.message);
+                return;
+            }
+        }
+
+        function renderSlides(data) {
+            const container = document.getElementById('previewContent');
+            container.innerHTML = `
+                <div class="slides-container">
+                    ${data.slides.map((slide, index) => {
+                // 确保每张课件都有插图 - 如果没有则使用备选生成器
+                const illustration = slide.illustration || generateFallbackSVG(slide.title, slide.type, data.subject, index);
+
+                if (slide.type === 'cover') {
+                    return `
+                                <div class="slide-wrapper">
+                                    <div class="slide-preview slide-cover">
+                                        <div class="slide-content" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                                            <div style="display: flex; flex-direction: column; justify-content: center; align-items: flex-start; text-align: left;">
+                                                <div class="slide-title-text" style="border: none; margin-bottom: 10px;">${slide.title}</div>
+                                                <div class="slide-subtitle">${slide.subtitle || data.subject}</div>
+                                            </div>
+                                            <div style="display: flex; align-items: center; justify-content: center;">
+                                                <div class="cover-illustration">${illustration}</div>
+                                            </div>
+                                        </div>
+                                        <div class="slide-number" style="color: rgba(255,255,255,0.6);">${index + 1} / ${data.slides.length}</div>
+                                    </div>
+                                    <div class="slide-details">
+                                        <div class="detail-card">
+                                            <div class="detail-title">🎤 讲稿要点</div>
+                                            <div class="detail-content">${slide.script}</div>
+                                            <button class="copy-btn" onclick="copyText(this, '${slide.script.replace(/'/g, "\\'")}')" >复制讲稿</button>
+                                        </div>
+                                        <div class="detail-card">
+                                            <div class="detail-title">🎯 互动建议</div>
+                                            <div class="detail-content">${slide.activity}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                } else {
+                    const contentHtml = Array.isArray(slide.content)
+                        ? `<ul>${slide.content.map(c => `<li>${c}</li>`).join('')}</ul>`
+                        : slide.content;
+
+                    // 所有普通页都使用左右布局展示插图
+                    const slideBodyHtml = `<div class="slide-with-illustration">
+                              <div class="slide-text-area">
+                                  <div class="slide-body">${contentHtml}</div>
+                              </div>
+                              <div class="slide-illustration">${illustration}</div>
+                           </div>`;
+
+                    return `
+                                <div class="slide-wrapper">
+                                    <div class="slide-preview">
+                                        <div class="slide-content">
+                                            <div class="slide-title-text">${slide.title}</div>
+                                            ${slideBodyHtml}
+                                        </div>
+                                        <div class="slide-number">${index + 1} / ${data.slides.length}</div>
+                                    </div>
+                                    <div class="slide-details">
+                                        <div class="detail-card">
+                                            <div class="detail-title">🎤 讲稿要点</div>
+                                            <div class="detail-content">${slide.script}</div>
+                                            <button class="copy-btn" onclick="copyText(this, '${slide.script.replace(/'/g, "\\'")}')">复制讲稿</button>
+                                        </div>
+                                        <div class="detail-card">
+                                            <div class="detail-title">🎯 互动建议</div>
+                                            <div class="detail-content">${slide.activity}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                }
+            }).join('')}
+                </div>
+            `;
+        }
+
+        function copyText(btn, text) {
+            navigator.clipboard.writeText(text).then(() => {
+                btn.textContent = '已复制 ✓';
+                btn.style.color = 'var(--accent-green)';
+                btn.style.borderColor = 'var(--accent-green)';
+                setTimeout(() => {
+                    btn.textContent = '复制讲稿';
+                    btn.style.color = '';
+                    btn.style.borderColor = '';
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+
+</html>
